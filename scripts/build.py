@@ -26,6 +26,7 @@ steps=[
  'scripts/patch_play_metrics.py',
  'scripts/patch_theme.py',
  'scripts/patch_ant_tap.py',
+ 'scripts/patch_dot_brigade.py',
  'scripts/patch_seo.py',
 ]
 # All patch scripts operate on a disposable copy, never tracked source.
@@ -40,6 +41,7 @@ with tempfile.TemporaryDirectory(prefix='dopop-build-') as temp:
     os.chdir(stage)
     subprocess.run(['python3','scripts/test_word_safety.py'],check=True)
     subprocess.run(['node','scripts/test_quiet_pack.cjs'],check=True)
+    subprocess.run(['node','scripts/test_dot_brigade.cjs'],check=True)
     subprocess.run(['node','scripts/test_word_guess.cjs'],check=True)
     subprocess.run(['node','scripts/test_mit_duo.cjs'],check=True)
     subprocess.run(['node','scripts/test_puzzle_set.cjs'],check=True)
