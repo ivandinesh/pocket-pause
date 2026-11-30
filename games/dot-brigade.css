@@ -1,0 +1,288 @@
+.brigade-art { color: #5e77aa; }
+.brigade-art svg { width: 72%; height: 72%; }
+:root[data-theme="dark"] .brigade-art { color: #b5c7ef; }
+
+body:has(#dotBrigadePage.active) .topbar { display: none; }
+
+#dotBrigadePage {
+  --brigade-blue: #bdcff4;
+  --brigade-lilac: #e0d3ef;
+  --brigade-mint: #c9e6dc;
+  --brigade-peach: #f1d4c6;
+  --brigade-edge: #637599;
+  --brigade-mark: #4e5b78;
+  --brigade-shot: #748ab7;
+  --brigade-line: #9aaecf;
+  --brigade-focus: #7892c4;
+}
+
+#app #dotBrigadePage.active {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow: hidden;
+  color: var(--theme-ink);
+  background: radial-gradient(circle, var(--theme-dot) 0.9px, transparent 1.15px) 0 0 / 26px 26px var(--theme-page);
+}
+
+:root[data-theme="dark"] #dotBrigadePage {
+  --brigade-blue: #b5c9ef;
+  --brigade-lilac: #d3c6e7;
+  --brigade-mint: #b8dccc;
+  --brigade-peach: #e5c5b9;
+  --brigade-edge: #a1b5dd;
+  --brigade-mark: #3a4962;
+  --brigade-shot: #9bb8df;
+  --brigade-line: #5e7597;
+  --brigade-focus: #b5c9ef;
+}
+
+.brigade-header {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 60px;
+  align-items: center;
+  width: min(100%, 500px);
+}
+
+.brigade-header h1 {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(19px, 4vw, 24px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.brigade-header .back-button { justify-self: start; width: 44px; height: 44px; }
+
+.brigade-hud {
+  width: min(100%, 480px);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 7px 0;
+  margin: 0;
+  border: 1px solid var(--theme-line);
+  border-radius: 16px;
+  background: var(--theme-surface);
+  text-align: center;
+}
+
+.brigade-hud dt { color: var(--theme-muted); font-size: 11px; }
+.brigade-hud dd { margin: 2px 0 0; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+.brigade-arena {
+  align-self: center;
+  position: relative;
+  width: min(100%, 480px, max(150px, calc((100dvh - 181px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .81818)));
+  aspect-ratio: 360 / 440;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--theme-line);
+  border-radius: 22px;
+  background: radial-gradient(circle, var(--theme-dot) 0.8px, transparent 1px) 2px 2px / 18px 18px var(--theme-raised);
+  touch-action: none;
+}
+
+.brigade-lanes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  pointer-events: none;
+}
+
+.brigade-lanes > span {
+  padding: 8px 2px 0;
+  border-inline-end: 1px dashed var(--theme-line);
+  background: color-mix(in srgb, var(--lane-color), transparent 86%);
+  text-align: center;
+  color: var(--theme-ink);
+  font-size: clamp(11px, 2.8vw, 13px);
+  font-weight: 650;
+}
+
+.brigade-lanes > span:nth-child(1), [data-brigade-door="recruits"] { --lane-color: var(--brigade-mint); }
+.brigade-lanes > span:nth-child(2) { --lane-color: var(--brigade-lilac); }
+.brigade-lanes > span:nth-child(3), [data-brigade-door="weapons"] { --lane-color: var(--brigade-blue); }
+.brigade-lanes > span:last-child { border-inline-end: 0; }
+.brigade-lanes small { display: block; color: var(--theme-muted); font-size: 10px; }
+
+.brigade-arena canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.brigade-door {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  color: var(--theme-ink);
+  background: color-mix(in srgb, var(--lane-color), var(--theme-surface) 62%);
+  border: 1.5px solid var(--brigade-edge);
+  border-radius: 8px;
+  font-size: clamp(14px, 3.6vw, 22px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.brigade-door::before, .brigade-door::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 0;
+  border-inline-start: 1px solid var(--brigade-line);
+}
+
+.brigade-door::before { left: 16%; }
+.brigade-door::after { right: 16%; }
+.brigade-arena:focus-visible, .brigade-button:focus-visible { outline: 2px solid var(--brigade-focus); outline-offset: 3px; }
+
+.brigade-overlay {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  width: min(312px, calc(100% - 16px));
+  padding: 14px;
+  border: 1px solid var(--theme-line);
+  border-radius: 18px;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  text-align: center;
+  pointer-events: none;
+}
+
+.brigade-overlay h2 { margin: 0; font-size: clamp(16px, 4vw, 22px); }
+.brigade-overlay p { margin: 7px 0 0; color: var(--theme-muted); font-size: 13px; line-height: 1.4; }
+.brigade-overlay button { pointer-events: auto; }
+.brigade-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 9px;
+  border: 1px solid var(--theme-line);
+  border-radius: 12px;
+  background: var(--theme-raised);
+  color: var(--theme-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+[data-brigade-pause]:disabled { visibility: hidden; }
+.brigade-medal {
+  margin-top: 6px;
+  color: var(--theme-ink);
+  font-size: 17px;
+  letter-spacing: 2px;
+}
+
+.brigade-results { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.brigade-results button { margin-top: 6px; }
+.brigade-results [data-brigade-next] {
+  background: color-mix(in srgb, var(--brigade-mint), var(--theme-surface) 65%);
+  border-color: var(--brigade-edge);
+}
+
+.brigade-relay {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  transform: translateX(-50%);
+  padding: 2px 8px;
+  border: 1px solid var(--theme-line);
+  border-radius: 999px;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.brigade-boss {
+  position: absolute;
+  top: 26px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--theme-line);
+  border-radius: 12px;
+  background: var(--theme-surface);
+  font-size: 11px;
+}
+.brigade-boss progress { width: 56px; height: 9px; accent-color: var(--brigade-edge); }
+
+.brigade-controls { display: flex; align-items: center; gap: 9px; }
+.brigade-controls [data-brigade-direction] { width: 56px; font-size: 19px; }
+.brigade-level-select { min-width: 82px; display: grid; justify-items: center; gap: 1px; }
+.brigade-level-select small { color: var(--theme-muted); font-size: 10px; font-weight: 500; }
+.brigade-level-select b { font-variant-numeric: tabular-nums; }
+
+.brigade-levels {
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 14px;
+  border: 1px solid var(--theme-line);
+  border-radius: 20px;
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+}
+
+.brigade-levels::backdrop { background: #42557777; }
+.brigade-levels header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.brigade-levels h2 { margin: 0; font-size: 19px; }
+.brigade-levels header button { font-size: 18px; }
+.brigade-levels p { margin: 6px 0 10px; color: var(--theme-muted); font-size: 12px; line-height: 1.4; }
+.brigade-levels p:last-child { margin: 10px 0 0; }
+.brigade-level-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.brigade-level-grid button { display: grid; justify-items: center; gap: 2px; padding: 4px; }
+.brigade-level-grid button span { color: var(--theme-muted); font-size: 11px; }
+.brigade-level-grid button[aria-current] { border-color: var(--brigade-edge); }
+.brigade-level-grid button:disabled { opacity: .62; cursor: default; }
+
+.brigade-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#dotBrigadePage [hidden] { display: none !important; }
+
+@media (max-height: 430px) {
+  #app #dotBrigadePage.active { gap: 5px; }
+  .brigade-overlay { padding: 7px; }
+  .brigade-overlay p { font-size: 12px; }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  #app #dotBrigadePage.active {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-rows: 44px minmax(0, 1fr) 44px;
+    column-gap: 14px;
+  }
+
+  .brigade-header { grid-column: 1 / -1; }
+  .brigade-arena {
+    grid-column: 1;
+    grid-row: 2 / 4;
+    justify-self: end;
+    width: min(100%, calc((100dvh - 73px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .81818));
+  }
+  .brigade-hud { grid-column: 2; grid-row: 2; align-self: center; justify-self: start; max-width: 280px; }
+  .brigade-controls { grid-column: 2; grid-row: 3; justify-self: start; }
+  .brigade-overlay h2 { font-size: 17px; }
+}

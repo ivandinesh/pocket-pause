@@ -11,6 +11,8 @@
  add('fidget.type',v=>['tri','bar','gear','ring','gears'].includes(v));
  add('snake.level',v=>integer(v,15));add('tetris.startLevel',v=>integer(v,20));
  add('sudoku.level pac.level',v=>integer(v));add('search.level',v=>integer(v,999,0));add('new.2048best',v=>Number.isFinite(v)&&v>=0);
+ add('dotBrigade.best',v=>integer(v,10000,0));
+ add('dotBrigade.campaign',v=>object(v)&&v.version===1&&Array.isArray(v.records)&&v.records.length<=64&&v.records.every(r=>r===null||object(r)&&integer(r.score,10000,0)&&integer(r.stars,3,0)));
  add('appearance',v=>object(v)&&['system','light','dark'].includes(v.mode));
  const matrix=v=>Array.isArray(v)&&v.length===9&&v.every(r=>Array.isArray(r)&&r.length===9&&r.every(n=>integer(n,9,0)));
  add('sudoku.progress',v=>object(v)&&matrix(v.puzzle)&&matrix(v.solution)&&matrix(v.board)&&Array.isArray(v.notes)&&v.notes.length===81&&v.notes.every(a=>Array.isArray(a)&&a.length<=9&&a.every(n=>integer(n,9)))&&(v.selected==null||integer(v.selected,80,0))&&Array.isArray(v.history)&&v.history.every(h=>object(h)&&integer(h.i,80,0)&&integer(h.prev,9,0)&&Array.isArray(h.prevNotes)&&h.prevNotes.length<=9&&h.prevNotes.every(n=>integer(n,9)))&&Number.isFinite(v.elapsed)&&v.elapsed>=0);

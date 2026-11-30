@@ -43,5 +43,6 @@ jobs:
           node scripts/test_responsive_state.cjs
           node scripts/test_quiet_browser.cjs
           node scripts/test_quiet_offline_browser.cjs
+          node scripts/test_dot_brigade_browser.cjs
           node scripts/test_security_browser.cjs
           node scripts/test_responsive_browser.cjs
