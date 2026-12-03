@@ -339,7 +339,7 @@ Each level attempt has three hearts shown beside the ant count. Only direct cont
 
 Hearts are saved per level in the existing version 2 attempt payload. Older attempts without a heart count start with three; exhausted attempts stay exhausted after reload. Touching a completed blue line remains safe.
 
-Game usage monitoring separates game opens from the first accepted gameplay input, and reports observed visits ending without a start. All 40 game controllers are covered. Counts represent visits, not unique people or completed rounds; foreground duration includes reading and paused time. The existing Faro collector is reused; localhost does not send analytics.
+Game usage monitoring separates game opens from the first accepted gameplay input, and reports observed visits ending without a start. All 42 game controllers are covered, including Ant Tap and Dot Brigade. Counts represent visits, not unique people or completed rounds; foreground duration includes reading and paused time. The existing Faro collector is reused; localhost does not send analytics.
 
 ### Desktop and mobile layouts
 
@@ -445,6 +445,8 @@ These additions brought the catalogue to 40 games. The [implementation and valid
 Ant Tap is a 30-second, full-viewport game. Tap or click the moving ants to score, or use Enter or Space on a focused ant. The round pauses when you leave the game or hide the tab. Reduced-motion mode keeps ants still until tapped. Ant Tap is included in the offline release.
 
 ### Loading reliability and performance signals
+
+Ant Tap now marks its accepted Play/Resume action and Dot Brigade its accepted movement as gameplay; the shared adapter reports only the first start per visit. Opening a card alone is not a start.
 
 The existing Grafana Faro integration now records deferred game loading for the 16 quiet puzzles and Dot Brigade. It adds no provider or backend. Home and guide performance remains covered by Faro Web Vitals and `dopop.app_ready`; game opens, accepted starts, foreground visits, errors, offline installation, updates and save failures retain their existing signals.
 

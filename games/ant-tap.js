@@ -172,6 +172,7 @@
     prompt.hidden = true;
     pauseButton.hidden = false;
     running = true;
+    globalThis.DOPopTelemetry?.play?.(id);
     lastFrame = performance.now();
     started = lastFrame - (duration - remaining);
     ants[0].button.focus({preventScroll: true});
