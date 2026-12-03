@@ -39,6 +39,7 @@ jobs:
             if curl -fsS http://localhost:8765/ > /dev/null; then break; fi
             sleep 1
           done
+          node scripts/test_mit_duo_lifecycle_browser.cjs
           node scripts/test_home_footer_browser.cjs
           node scripts/test_responsive_state.cjs
           node scripts/test_quiet_browser.cjs

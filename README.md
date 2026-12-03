@@ -443,3 +443,21 @@ These additions brought the catalogue to 40 games. The [implementation and valid
 ## Ant Tap
 
 Ant Tap is a 30-second, full-viewport game. Tap or click the moving ants to score, or use Enter or Space on a focused ant. The round pauses when you leave the game or hide the tab. Reduced-motion mode keeps ants still until tapped. Ant Tap is included in the offline release.
+
+### Loading reliability and performance signals
+
+The existing Grafana Faro integration now records deferred game loading for the 16 quiet puzzles and Dot Brigade. It adds no provider or backend. Home and guide performance remains covered by Faro Web Vitals and `dopop.app_ready`; game opens, accepted starts, foreground visits, errors, offline installation, updates and save failures retain their existing signals.
+
+| Signal | Values | Use |
+| --- | --- | --- |
+| `dopop.game_load` event | Allowlisted `game`, `result`: `ready`, `failed`, `abandoned` | Count completed loading attempts and failures by game. Quiet puzzles abandoned before mounting are separate from failures. |
+| `dopop.game_load` measurement | `duration_ms`, context `game` and `result` | Compare median and p75/p95 successful loading times. Includes fetching, parsing and mounting, including any time spent in a background tab. It is not FPS or time to first paint. |
+| `dopop.asset_error` event | Allowlisted `view`, `kind`: `script`, `style`, `image` | Detect browser-reported resource failures. Never includes the URL, DOM content or error message. |
+
+Loads of an already-mounted controller are not measured. Reloading the page can produce a new attempt; counts are not unique visitors. Quiet puzzle retries and repeated open requests can produce separate attempts. Dot Brigade completes its background mount even if the user leaves. An interrupted page can disappear before an outcome is reported. Fetch/import failures are represented by game-load outcomes; `asset_error` covers resource-element error events, not every HTTP request.
+
+These signals share the existing production-host check, Privacy & analytics opt-out, 40-item pre-SDK queue and 200-signal page budget. Repeated asset failures of the same kind/view are suppressed for 60 seconds. No durable analytics queue, guesses, moves, save contents, custom identifiers or new cookies are added. Offline play never depends on successful telemetry delivery.
+
+In the existing Grafana frontend application, filter custom events/measurements by these exact signal names and group by game/view and release version. Use `failed / (ready + failed)` for observed load failures, excluding `abandoned`; compare load duration percentiles only for `ready`. Use Faro's Web Vitals panels for LCP, INP and CLS, and review exception coordinates alongside offline/save errors. Low sample counts and delivery loss can distort ratios. This change does not configure or verify private Grafana dashboards, retention or alerts, and does not establish a production performance baseline.
+
+Binary Grid and Sightline also resume their solved-board progression delay after dialogs close or the tab becomes visible. Undo, Reset, changing levels and returning Home invalidate pending progression. Their save keys, generated levels and 1.6-second visible completion delay remain unchanged. `scripts/test_mit_duo_lifecycle_browser.cjs` exercises both controllers using real dialogs/storage and a controlled browser clock; it runs in the existing browser CI job.
