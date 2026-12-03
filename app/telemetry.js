@@ -54,7 +54,7 @@
  function startup(event){if(!allowed()||sdk||startupErrors.length>=3)return;startupErrors.push(event.filename?{filename:cleanURL(event.filename),lineno:event.lineno||0,colno:event.colno||0,function:'startup'}:null);}
  addEventListener('error',event=>{
   const tag=event.target?.tagName,kind=tag==='SCRIPT'?'script':tag==='LINK'&&event.target.rel==='stylesheet'?'style':tag==='IMG'?'image':null;
-  if(kind)signal('asset_error',{view:views.has(view)?view:'home',kind});else startup(event);
+  if(kind)signal('asset_error',{view:views.has(view)?view:'home',kind});else if(!tag)startup(event);
  },true);addEventListener('unhandledrejection',startup);
  document.addEventListener('click',event=>{const button=event.target.closest?.('[data-play-game]');if(button)signal('guide_play',{game:button.dataset.playGame});},true);
  document.addEventListener('DOMContentLoaded',()=>{

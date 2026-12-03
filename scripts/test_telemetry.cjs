@@ -68,6 +68,7 @@ console.log('PASS: exception payload privacy keeps source coordinates without ar
  assert.equal(e.events.filter(x=>x.name==='dopop.asset_error').length,3);
  assert(!JSON.stringify(e.events).includes('PRIVATE'));assert(!JSON.stringify(e.events).includes('SECRET'));
  assert.equal(e.startup.length,0,'resource failures are not mislabeled JavaScript exceptions');
+ const early=environment();early.listeners.error({target:{tagName:'LINK',rel:'preload'}});early.listeners.error({target:{tagName:'VIDEO'}});early.T.attach({api:early.api});assert.equal(early.startup.length,0,'unclassified resource errors are not startup exceptions');
 }
 for(const options of [{host:'localhost'},{off:true},{blocked:true}]){const e=environment(options);e.T.attach({api:e.api});e.T.load('memoryPairs')('failed');e.listeners.error({target:{tagName:'SCRIPT'}});assert.equal(e.events.length,0);assert.equal(e.measurements.length,0);}
 console.log('PASS: lazy-load outcomes and duration are single-use, allowlisted and opt-out aware; asset failures are classified without URLs and deduplicated.');
