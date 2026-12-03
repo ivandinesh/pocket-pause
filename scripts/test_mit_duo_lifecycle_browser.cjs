@@ -22,7 +22,7 @@ const core={};vm.createContext(core);vm.runInContext(fs.readFileSync('games/mit-
   await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,value:false});document.dispatchEvent(new Event('visibilitychange'));});await tick(100);await check(1);await tick();await check(2);
   await open();await root.locator('[data-undo]').click();await tick();await check(1);assert(!(await root.locator('.mit-note').textContent()).includes('Solved'));
   await open();await root.locator('[data-reset]').click();await root.locator('[data-confirm]').click();await tick();await check(1);assert(!(await root.locator('.mit-note').textContent()).includes('Solved'));
-  await open();await root.locator('[data-level]').click();await page.locator('dialog input').fill('17');await page.locator('dialog').getByRole('button',{name:'Play',exact:true}).click();await tick();await check(17);
+  await open();await root.locator('[data-level]').click();await root.locator('dialog[open] input').fill('17');await root.locator('dialog[open]').getByRole('button',{name:'Play',exact:true}).click();await tick();await check(17);
   await open();await root.locator('.back-button').click();await tick();await check(1);
   const save=await page.evaluate(id=>JSON.parse(localStorage.getItem('pocketpause.v1.'+id)),id);assert.deepEqual(save.attempts[1].values,cfg.solution,'solved attempt remains under the existing save key');
   assert.deepEqual(errors,[]);await context.close();
