@@ -14,10 +14,13 @@
     page.querySelector('.brigade-overlay p').textContent = '';
     retryLoad.hidden = true;
 
+    const loaded = globalThis.DOPopTelemetry?.load?.('dotBrigade');
     pending = import('__DOT_BRIGADE_MODULE__').then(({mountDotBrigade}) => {
       mountDotBrigade(page);
       mounted = true;
+      loaded?.('ready');
     }).catch(() => {
+      loaded?.('failed');
       page.querySelector('.brigade-overlay h2').textContent = 'Could not open Dot Brigade';
       page.querySelector('.brigade-overlay p').textContent = 'Try opening the field again when connected.';
       retryLoad.hidden = false;

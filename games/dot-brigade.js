@@ -371,6 +371,7 @@ export function mountDotBrigade(page) {
 
   function begin() {
     if (!isPlayable() || !['ready', 'paused', 'running'].includes(round.phase)) return false;
+    globalThis.DOPopTelemetry?.play?.('dotBrigade');
     if (round.phase !== 'running') {
       const first = round.phase === 'ready';
       startRound(round);
