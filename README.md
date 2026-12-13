@@ -443,3 +443,13 @@ These additions brought the catalogue to 40 games. The [implementation and valid
 ## Ant Tap
 
 Ant Tap is a 30-second, full-viewport game. Tap or click the moving ants to score, or use Enter or Space on a focused ant. The round pauses when you leave the game or hide the tab. Reduced-motion mode keeps ants still until tapped. Ant Tap is included in the offline release.
+
+## Playground
+
+The Puzzles and Playground switch keeps the original game order and opens a second home at `/#playground`. A toy can be bookmarked directly, for example `/#playground/shapes`. Back or Escape returns to the toy shelf.
+
+- Balloon Pop, Bubble Wrap and Peekaboo respond to taps. Fish Pond follows the food you drop and Bouncy Balls responds to throws.
+- Sound Shapes pairs random shapes and notes on touch. Letter keys repeat a particular sound. Xylophone accepts swipes or number keys 1–8.
+- Rainbow Ink and Kaleidoscope support multiple simultaneous fingers. Grow flowers in Tiny Garden, light up Fireworks or draw constellations in Star Trails.
+
+The activities have no timers or scores. Drawings last for the current session. Sound uses DoPop's opt-in control and locally synthesized Web Audio. All artwork is drawn locally. The verified offline package includes the module, which the app loads when Playground opens. Run `node scripts/test_playground_browser.cjs` against the built local preview to check first use offline, navigation, touch input and sound.

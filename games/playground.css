@@ -1,0 +1,206 @@
+#homePage.show-toys .game-grid,
+.toy-shelf[hidden],
+#playgroundPage [hidden] {
+  display: none !important;
+}
+#homePage.show-toys .home-intro h1 span {
+  color: var(--theme-accent);
+}
+#homePage .home-intro {
+  padding-bottom: 16px !important;
+}
+.shelf-switch {
+  display: flex;
+  align-self: center;
+  padding: 4px;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-line);
+  border-radius: 40px;
+  margin: 0 auto 24px;
+  box-shadow: 0 4px 16px #324b9610;
+}
+.shelf-switch a {
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--theme-muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 44px;
+  width: clamp(128px, 38vw, 148px);
+  border-radius: 32px;
+}
+.shelf-switch a[aria-current] {
+  background: #426fee;
+  color: white;
+  box-shadow: 0 2px 6px #2c5bd633;
+}
+.shelf-switch svg,
+#playgroundPage svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  width: 1.3em;
+  height: 1.3em;
+}
+.toy-shelf {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  width: 100%;
+  max-width: 790px;
+  gap: clamp(18px, 3vh, 32px) 8px;
+  margin: 2px auto 0;
+}
+.toy-shelf button {
+  background: none;
+  border: none;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  font-weight: 600;
+  font-size: 15px;
+  gap: 10px;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 18px;
+  touch-action: manipulation;
+  letter-spacing: -0.02em;
+}
+.toy-shelf canvas {
+  width: clamp(92px, 12vh, 118px);
+  aspect-ratio: 1;
+  border-radius: 28%;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--tint) 7%, var(--theme-surface)),
+    color-mix(in srgb, var(--tint) 21%, var(--theme-surface))
+  );
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--tint) 16%, transparent),
+    0 6px 15px #27396809;
+  transition: transform 0.18s ease;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .toy-shelf button:hover canvas {
+    transform: translateY(-4px) rotate(-4deg);
+  }
+}
+.toy-shelf button:active canvas {
+  transform: scale(0.91);
+}
+@media (max-width: 620px) {
+  .toy-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2.4vh, 24px) 2px;
+  }
+  .toy-shelf canvas {
+    width: clamp(74px, min(22vw, 10.4vh), 98px);
+  }
+  .toy-shelf button {
+    font-size: clamp(12px, 3.3vw, 14px);
+    gap: 8px;
+  }
+  .shelf-switch {
+    margin-bottom: 20px;
+  }
+}
+body:has(#playgroundPage.active) .topbar {
+  display: none;
+}
+#playgroundPage.active {
+  max-width: none;
+  height: 100dvh;
+  min-height: 260px;
+  padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+#playgroundPage :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: auto;
+  max-width: 1100px;
+}
+#playgroundPage h1 {
+  margin: 0 auto;
+  font-size: clamp(21px, 5vw, 26px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+#playgroundPage button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 25px;
+  border: 1px solid var(--theme-line);
+  background: var(--theme-surface);
+  color: var(--theme-accent);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#playgroundPage button[data-enable] {
+  background: #426fee;
+  color: white;
+  padding: 0 14px;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+#playgroundPage [aria-pressed='true'] .quiet,
+#playgroundPage [aria-pressed='false'] .loud {
+  display: none;
+}
+#playgroundPage footer {
+  color: var(--theme-muted);
+  font-size: 14px;
+  justify-content: center;
+}
+.toy-field {
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background: var(--theme-surface);
+  box-shadow: inset 0 0 0 1px var(--theme-line);
+  background-image: radial-gradient(circle, var(--theme-dot) 0.9px, transparent 1.1px);
+  background-size: 26px 26px;
+}
+#playgroundPage:is([data-toy='stars'], [data-toy='fireworks'], [data-toy='shapes']) .toy-field {
+  background: linear-gradient(#111932, #202e54);
+}
+#playgroundPage[data-toy='pond'] .toy-field {
+  background: linear-gradient(#b1edec, #6fc5df);
+}
+:root[data-theme='dark'] #playgroundPage[data-toy='pond'] .toy-field {
+  background: linear-gradient(#15576b, #163650);
+}
+.toy-field canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+@media (max-height: 460px) {
+  #playgroundPage.active {
+    gap: 4px;
+    padding-block: 4px;
+  }
+  #playgroundPage footer {
+    font-size: 13px;
+  }
+}
