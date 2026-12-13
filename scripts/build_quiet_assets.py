@@ -13,9 +13,14 @@ mapping['levels']={spec['id']:emit('games/quiet-levels/'+spec['id']+'.json')for 
 brigade = emit_bytes(b'\n'.join(Path(name).read_bytes() for name in
     ('games/dot-brigade-levels.js', 'games/dot-brigade-core.js', 'games/dot-brigade.js')), '.js')
 p=root/'index.html';s=p.read_text();assert s.count('__DOT_BRIGADE_MODULE__')==1
+playground = emit('games/playground.js')
+loader = Path('app/playground.js').read_text().replace('__PLAYGROUND_MODULE__', playground)
+end = s.index('</script>', s.index('<script type="module">'))
+s = s[:end] + '\n' + loader + '\n' + s[end:]
+s = s.replace('</head>', '<style>' + Path('games/playground.css').read_text() + '</style></head>', 1)
 s=s.replace('__DOT_BRIGADE_MODULE__', brigade);assert s.count('__QUIET_ASSETS__')==1;s=s.replace('__QUIET_ASSETS__',json.dumps(mapping,separators=(',',':')));p.write_text(s)
 release=json.loads((root/'offline-release.json').read_text())
-for path in [mapping[k]for k in ('core','ui','css','specs')]+list(mapping['levels'].values())+[brigade]:release['assets'].append({'url':path,'sha':hashlib.sha256((root/path[1:]).read_bytes()).hexdigest()})
+for path in [mapping[k]for k in ('core','ui','css','specs')]+list(mapping['levels'].values())+[brigade, playground]:release['assets'].append({'url':path,'sha':hashlib.sha256((root/path[1:]).read_bytes()).hexdigest()})
 # The pre-packaging regression suite also exercises the worker. Rebuild its
 # contract now; build_security repeats this after externalizing startup scripts.
 for asset in release['assets']:
