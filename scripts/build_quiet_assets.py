@@ -15,7 +15,7 @@ brigade = emit_bytes(b'\n'.join(Path(name).read_bytes() for name in
 p=root/'index.html';s=p.read_text();assert s.count('__DOT_BRIGADE_MODULE__')==1
 speech = {
     emit('games/'+pack+'.mp3'): json.loads(Path('games/'+pack+'.json').read_text())
-    for pack in ('playground-en', 'explore-en', 'reading-en')
+    for pack in ('playground-en', 'explore-en', 'reading-en', 'activities-en')
 }
 playground = emit_bytes('\n'.join([
     Path('games/playground.js').read_text(),

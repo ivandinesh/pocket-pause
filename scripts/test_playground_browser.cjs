@@ -114,10 +114,12 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   }
   // Speech tests use the real decoded MP3 from the service worker, even with no system voices.
   const extra = require('../games/learn-cards.json');
+  const activities = require('../games/activities-en.json');
   const timings = {
     ...require('../games/playground-en.json'),
     ...require('../games/explore-en.json'),
     ...require('../games/reading-en.json'),
+    ...activities,
   };
   const openLesson = async (id) => {
     await p.locator('.toy-shelf [data-toy="' + id + '"]').tap();
@@ -162,12 +164,20 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   const word = listen.locator('.word');
   await openLesson('animals');
   assert.equal(await p.evaluate(() => voices.length), 0, 'Tap to opt in');
+  const tonesBefore = await p.evaluate(() => notes.length);
   await listen.tap();
   await verifyVoice('Cat');
+  assert.equal(await p.evaluate(() => notes.length), tonesBefore, 'No beep over the voice');
   await p.mouse.move(280, 320);
   await p.mouse.down();
   await p.mouse.move(90, 320, { steps: 5 });
   await p.mouse.up();
+  assert.equal(await word.innerText(), 'Dog');
+  await verifyVoice('Dog');
+  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('ArrowRight');
+  await p.keyboard.press('ArrowLeft');
+  await p.keyboard.press('ArrowLeft');
   assert.equal(await word.innerText(), 'Dog');
   await verifyVoice('Dog');
   assert(await p.evaluate(() => voiceStops >= 1));
@@ -202,6 +212,11 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     for (let i = 0; i < count; i++) {
       const label = await word.innerText();
       visited.add(label);
+      // Find It picks at random. Check every possible request while visiting the decks.
+      if (['animals', 'vehicles', 'food', 'geometry', 'colors', 'numbers'].includes(id)) {
+        const prefix = id === 'colors' || id === 'numbers' ? 'Find ' : 'Find the ';
+        assert(activities[prefix + label], 'Missing whole prompt for ' + label);
+      }
       if (id === 'letters') {
         const letter = String.fromCharCode(65 + i);
         assert.equal(label, extra.letters[i]);
@@ -269,8 +284,9 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
       await buttons.last().tap();
       await verifyVoice('Two');
     } else {
-      const answer = (await listen.getAttribute('aria-label')).split(' ').at(-1);
-      await verifyVoice(answer);
+      const prompt = (await listen.getAttribute('aria-label')).slice('Hear '.length);
+      const answer = prompt.split(' ').at(-1);
+      await verifyVoice(prompt);
       const right = toy.locator('.choices button[aria-label^="' + answer + '"]');
       await toy.locator('.choices button:not([aria-label^="' + answer + '"])').tap();
       await verifyVoice('Try again');
@@ -281,10 +297,11 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     await toy.locator('.lesson-stage:not(.solved)').waitFor();
     if (id === 'snacks') assert.equal(await buttons.count(), 3);
     if (id === 'find') {
-      // Finish the remaining categories, including prompts that span two audio packs.
+      // Each request uses a single complete sentence, including food and shapes.
       for (let i = 1; i < 6; i++) {
-        const answer = (await listen.getAttribute('aria-label')).split(' ').at(-1);
-        await verifyVoice(answer);
+        const prompt = (await listen.getAttribute('aria-label')).slice('Hear '.length);
+        const answer = prompt.split(' ').at(-1);
+        await verifyVoice(prompt);
         if (i === 4) assert(extra.food.includes(answer));
         if (i === 5) assert(extra.geometry.includes(answer));
         await toy.locator('.choices button[aria-label="' + answer + '"]').tap();

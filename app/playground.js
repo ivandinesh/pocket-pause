@@ -52,7 +52,7 @@
     enable.hidden = sound || !selected?.musical;
   }
   function toggle() {
-    $('soundButton').click();
+    toggleSound(!selected?.lesson);
     if (!sound) session?.silence();
     else session?.speak?.();
     soundUI();

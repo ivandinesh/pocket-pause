@@ -1,4 +1,4 @@
-// Only decode the pack being used. The offline worker caches all three MP3s.
+// Only decode the pack being used. The offline worker caches all four MP3s.
 const speechPacks = __SPEECH_PACKS__;
 let activeVoice;
 function loadVoice(ctx, url) {
@@ -55,10 +55,10 @@ export function startLearning(root, id, getAudio, hear) {
   const options = { signal: controller.signal };
   let index = 0,
     voiceToken = 0,
-    playing = [],
+    playing,
     nextTimer,
     correct,
-    prompt = [],
+    prompt,
     done = false;
   root.innerHTML = `
     <div class="lesson-stage ${deck ? 'deck' : 'activity'}">
@@ -80,11 +80,18 @@ export function startLearning(root, id, getAudio, hear) {
   const status = root.querySelector('.voice-status');
   function silence() {
     voiceToken++;
-    for (const node of playing) node.stop();
-    playing = [];
+    if (playing) {
+      // A quick fade avoids a click when a swipe cuts through a spoken word.
+      const { source, gain } = playing;
+      const now = source.context.currentTime;
+      gain.setValueAtTime(1, now);
+      gain.linearRampToValueAtTime(0, now + 0.012);
+      source.stop(now + 0.012);
+      playing = null;
+    }
     listen.classList.remove('speaking');
   }
-  async function say(words) {
+  async function say(key) {
     silence();
     if (document.hidden) return;
     const token = voiceToken;
@@ -92,30 +99,22 @@ export function startLearning(root, id, getAudio, hear) {
     try {
       const ctx = getAudio();
       if (!ctx) return;
-      const clips = await Promise.all(
-        words.map(async (word) => {
-          const url = Object.keys(speechPacks).find((key) => Object.hasOwn(speechPacks[key], word));
-          if (!url) throw Error('Missing prompt');
-          const buffer = await loadVoice(ctx, url);
-          const [start, duration] = speechPacks[url][word];
-          return { buffer, start, duration };
-        }),
-      );
+      const url = Object.keys(speechPacks).find((url) => Object.hasOwn(speechPacks[url], key));
+      if (!url) throw Error('Missing prompt');
+      const buffer = await loadVoice(ctx, url);
       if (token !== voiceToken) return;
-      let when = ctx.currentTime;
+      const [start, duration] = speechPacks[url][key];
+      const source = ctx.createBufferSource();
+      const volume = ctx.createGain();
+      source.buffer = buffer;
+      source.connect(volume).connect(ctx.destination);
+      source.start(ctx.currentTime, start, duration);
+      playing = { source, gain: volume.gain };
       listen.classList.add('speaking');
-      for (const { buffer, start, duration } of clips) {
-        const node = ctx.createBufferSource();
-        node.buffer = buffer;
-        node.connect(ctx.destination);
-        node.start(when, start, duration);
-        playing.push(node);
-        when += duration;
-      }
-      playing.at(-1).onended = () => {
+      source.onended = () => {
         if (token === voiceToken) {
           listen.classList.remove('speaking');
-          playing = [];
+          playing = null;
         }
       };
     } catch {
@@ -126,7 +125,7 @@ export function startLearning(root, id, getAudio, hear) {
     }
   }
   function speak() {
-    if (!deck) listen.setAttribute('aria-label', 'Hear ' + prompt.join(' '));
+    if (!deck) listen.setAttribute('aria-label', 'Hear ' + prompt);
     say(prompt);
   }
   const answer = root.querySelector('.answer');
@@ -137,7 +136,7 @@ export function startLearning(root, id, getAudio, hear) {
       key = label,
       spoken = label,
     } = moreCards[id] ? extraCard(id, index, revealed) : { label: deck[index], art: picture(deck[index]) };
-    prompt = [key];
+    prompt = key;
     listen.setAttribute('aria-label', 'Hear ' + spoken);
     const scene =
       id === 'numbers' || moreCards[id]
@@ -179,7 +178,7 @@ export function startLearning(root, id, getAudio, hear) {
         listen.querySelector('.picture').classList.toggle('munch');
         const count = choices.querySelectorAll('.eaten').length;
         listen.querySelector('.word').textContent = count + ' / ' + choices.children.length;
-        prompt = [decks.numbers[count - 1]];
+        prompt = decks.numbers[count - 1];
         if (count < choices.children.length) {
           speak();
           return;
@@ -188,14 +187,14 @@ export function startLearning(root, id, getAudio, hear) {
         b.classList.remove('try');
         void b.offsetWidth;
         b.classList.add('try');
-        say(['Try again']);
+        say('Try again');
         return;
       }
       b.classList.add('right');
       done = true;
       stage.classList.add('solved');
       listen.querySelector('.word').textContent = 'Well done!';
-      prompt = id === 'snacks' ? prompt : ['Well done'];
+      prompt = id === 'snacks' ? prompt : 'Well done';
       speak();
       nextTimer = setTimeout(() => {
         const focused = choices.contains(document.activeElement);
@@ -217,13 +216,13 @@ export function startLearning(root, id, getAudio, hear) {
       const total = 1 + ((index + 1) % 5);
       cue = picture('Rabbit');
       label = '0 / ' + total;
-      prompt = ['Count the carrots'];
+      prompt = 'Count the carrots';
       for (let i = 0; i < total; i++) addChoice('Carrot', picture('Carrot'), 'Carrot ' + (i + 1));
     } else if (id === 'sizes') {
       const animal = pick(decks.animals);
       correct = index % 2 ? 'Small' : 'Big';
       label = correct;
-      prompt = [correct];
+      prompt = correct;
       cue =
         oval(69, 96, 46, 46, index % 2 ? '#fff9' : '#697cd3') +
         oval(151, 119, 23, 23, index % 2 ? '#697cd3' : '#fff9');
@@ -241,14 +240,14 @@ export function startLearning(root, id, getAudio, hear) {
       const pool = id === 'match' ? shapesList : pools[index % pools.length];
       correct = pick(pool.filter((w) => w !== correct));
       const find = pool === decks.colors || pool === decks.numbers ? 'Find' : 'Find the';
-      prompt = [find, correct];
+      prompt = find + ' ' + correct;
       label = find + ' ' + correct.toLowerCase();
       const draw = pool === moreCards.geometry ? geometryArt : pool === moreCards.food ? foodArt : picture;
       cue = id === 'match' ? shape(correct, '#45567a') : draw(correct);
       const others = mix(pool.filter((w) => w !== correct)).slice(0, index < 2 ? 1 : 2);
       for (const word of mix([correct, ...others])) addChoice(word, draw(word));
     }
-    listen.setAttribute('aria-label', 'Hear ' + prompt.join(' '));
+    listen.setAttribute('aria-label', 'Hear ' + prompt);
     listen.innerHTML =
       illustration(cue) +
       `<span class="word" aria-live="polite">${label}</span><span class="hear">${speaker}</span>`;
