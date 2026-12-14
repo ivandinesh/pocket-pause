@@ -486,3 +486,35 @@ body:has(#playgroundPage.active) .topbar {
     transform: scale(0.97, 1.04);
   }
 }
+/* Longer paired words and the answer control still fit narrow phones. */
+#playgroundPage[data-toy='rhymes'] .deck .word {
+  font-size: clamp(22px, min(8.4cqw, 6.6cqh), 42px);
+}
+#playgroundPage .turn .answer {
+  width: auto;
+  padding-inline: clamp(8px, 2.7cqw, 18px);
+  font-size: clamp(13px, 4cqw, 17px);
+  font-weight: 650;
+  background: #4a60a5;
+  color: white;
+}
+#playgroundPage[data-toy='adding'] .turn span {
+  position: absolute;
+  top: 15px;
+  right: 18px;
+  font-size: 14px;
+}
+#playgroundPage[data-toy='adding'] .listen {
+  padding-top: 20px;
+}
+#playgroundPage .lesson-stage.deck .word {
+  overflow-wrap: normal;
+}
+@container (min-aspect-ratio:3/2) and (max-height:520px) {
+  #playgroundPage[data-toy='rhymes'] .deck .word {
+    font-size: clamp(18px, 4.6cqw, 34px);
+  }
+  #playgroundPage[data-toy='adding'] .listen {
+    padding-top: 0;
+  }
+}
