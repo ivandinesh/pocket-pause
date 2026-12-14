@@ -24,6 +24,8 @@
   // Saturated tile backgrounds, palette swatches and clue colors retain their identities.
   function normalise(element){
     if(element.nodeType!==1)return;
+    // The illustrations teach specific colors and sit on their own pastel paper in both themes.
+    if(element.namespaceURI==='http://www.w3.org/2000/svg' && element.closest('.lesson .picture, .toy-icon .picture'))return;
     if(element.style)for(const property of [...element.style]){if(property.startsWith('--'))continue;const role=colors.role(property);if(role==='keep')continue;const original=element.style.getPropertyValue(property),next=themed(original,role);if(next!==original)element.style.setProperty(property,next,element.style.getPropertyPriority(property));}
     if(element.namespaceURI==='http://www.w3.org/2000/svg')for(const attr of ['fill','stroke','stop-color']){const value=element.getAttribute(attr);if(value&&!value.includes('url(')){const next=themed(value,element.tagName.toLowerCase()==='text'?'ink':element.closest('.mini-art')?'icon':'svg');if(next!==value)element.setAttribute(attr,next);}}
   }

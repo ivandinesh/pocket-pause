@@ -189,6 +189,19 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
       const label = await word.innerText();
       visited.add(label);
       await verifyVoice(label);
+      if (id === 'colors') {
+        const swatch = listen.locator('svg.picture rect').first();
+        const original = await swatch.evaluate((el) => getComputedStyle(el).fill);
+        await p.evaluate(() => DoPopTheme.choose('dark'));
+        assert.equal(
+          await swatch.evaluate((el) => getComputedStyle(el).fill),
+          original,
+          label + ' stays the same in dark mode',
+        );
+        if (label === 'White') assert.equal(original, 'rgb(255, 255, 255)');
+        if (label === 'Black') assert.equal(original, 'rgb(25, 26, 32)');
+        await p.evaluate(() => DoPopTheme.choose('light'));
+      }
       assert(await listen.locator('svg.picture').isVisible());
       await p.keyboard.press('ArrowRight');
     }
