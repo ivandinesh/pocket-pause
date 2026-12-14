@@ -453,3 +453,9 @@ The Puzzles and Playground switch keeps the original game order and opens a seco
 - Rainbow Ink and Kaleidoscope support multiple simultaneous fingers. Grow flowers in Tiny Garden, light up Fireworks or draw constellations in Star Trails.
 
 The activities have no timers or scores. Drawings last for the current session. Sound uses DoPop's opt-in control and locally synthesized Web Audio. All artwork is drawn locally. The verified offline package includes the module, which the app loads when Playground opens. Run `node scripts/test_playground_browser.cjs` against the built local preview to check first use offline, navigation, touch input and sound.
+
+## Dot Brigade
+
+Open `/?game=dotBrigade`. Steer the captain across the bridge, build a squad of up to 60 runners, charge red gates and dodge the boss's marked lanes. Each of the 12 routes has three stars available for a win, reaching the squad goal and taking no damage. The campaign keeps the original level order, unlocks and best scores. Sound follows the existing preference.
+
+Run `node scripts/test_dot_brigade.cjs` to check a three-star path on each route with decisions every 300 ms and losses when holding a single lane. The browser test in `scripts/test_dot_brigade_browser.cjs` uses the built preview for keyboard and touch input, level progression, save compatibility and offline play.

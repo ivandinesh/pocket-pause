@@ -1,23 +1,31 @@
-// Simulation coordinates are independent of the device size and pixel density.
-const BOARD = {width: 360, height: 440, squadY: 384};
-const LANE_WIDTH = BOARD.width / 3;
-const DOOR = {y: 102, halfWidth: 32, halfHeight: 19};
-const sideDoors = [
-  {kind: 'recruits', x: 54, catchX: 96},
-  {kind: 'weapons', x: 306, catchX: 264},
-];
+// Bridge coordinates, before perspective. Only the leader selects a gate or lane.
+const BOARD = { width: 360, height: 560, squadY: 450 };
+const LANES = [88, 180, 272];
+const MAX_SQUAD = 60;
+const GATE_CAP = 10;
+const clamp = (x, min, max) => Math.max(min, Math.min(max, x));
+const laneAt = (x) => (x < 134 ? 0 : x < 226 ? 1 : 2);
+const gateLabel = (value) => (typeof value === 'string' ? value : value > 0 ? '+' + value : String(value));
 const SCORE_KEY = 'pocketpause.v1.dotBrigade.best';
 const CAMPAIGN_KEY = 'pocketpause.v1.dotBrigade.campaign';
-const RELAY_WINDOW = 8;
-const RELAY_BONUS = 50;
-const blankCampaign = () => ({version: 1, records: []});
+const blankCampaign = () => ({ version: 1, records: [] });
 
 function validCampaign(value) {
-  return value?.version === 1 && Array.isArray(value.records) && value.records.length <= 64 &&
-    value.records.every(record => record === null || (
-      Number.isInteger(record?.score) && record.score >= 0 && record.score <= 10000 &&
-      Number.isInteger(record?.stars) && record.stars >= 0 && record.stars <= 3
-    ));
+  return (
+    value?.version === 1 &&
+    Array.isArray(value.records) &&
+    value.records.length <= 64 &&
+    value.records.every(
+      (record) =>
+        record === null ||
+        (Number.isInteger(record?.score) &&
+          record.score >= 0 &&
+          record.score <= 10000 &&
+          Number.isInteger(record?.stars) &&
+          record.stars >= 0 &&
+          record.stars <= 3),
+    )
+  );
 }
 
 function unlockedLevel(campaign) {
@@ -33,240 +41,231 @@ function recordResult(campaign, index, score, stars) {
     score: Math.max(previous?.score ?? 0, score),
     stars: Math.max(previous?.stars ?? 0, stars),
   };
-  return {version: 1, records};
+  return { version: 1, records };
 }
 
 function earnedStars(round) {
   if (round.phase !== 'won') return 0;
-  return 1 + Number(round.doors.every(door => door.tier > 0)) + Number(round.hitsTaken === 0);
+  return 1 + Number(round.peak >= round.level.goal) + Number(round.hitsTaken === 0);
 }
-
-const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-const squadOffset = (index, count) => (index - (count - 1) / 2) * 24;
 
 function createRound(levelIndex = 0) {
   const level = BRIGADE_LEVELS[levelIndex];
-  return {
-    level, levelIndex,
+  const r = {
+    level,
+    levelIndex,
     phase: 'ready',
     elapsed: 0,
-    wave: 0,
     score: 0,
-    shields: level.shields,
-    hitsTaken: 0,
-    lastPickup: null,
-    relayUntil: 0,
     squad: 1,
-    spread: 0,
-    x: BOARD.width / 2,
-    cooldown: 0,
-    spawnIn: 0.45,
-    formation: 0,
+    peak: 1,
+    boost: false,
+    x: 180,
+    trail: Array(9).fill(180),
+    hitsTaken: 0,
     grace: 0,
+    cooldown: 0,
+    wave: 0,
+    gates: [],
     enemies: [],
     shots: [],
-    pulses: [],
-    doors: sideDoors.map((door, index) => ({
-      ...door, tier: 0, hitPoints: level.doors[index], points: level.doors[index][0], pickup: null, reopenIn: 0,
-    })),
     boss: null,
+    effects: [],
+    loss: '',
+    speed: 500 / level.tempo,
   };
-}
-
-function moveSquad(round, x) {
-  const margin = 19 + squadOffset(round.squad - 1, round.squad);
-  round.x = clamp(x, margin, BOARD.width - margin);
-}
-
-function startRound(round) {
-  if (round.phase === 'ready' || round.phase === 'paused') round.phase = 'running';
-}
-
-function pauseRound(round) {
-  if (round.phase === 'running') round.phase = 'paused';
-}
-
-function spawnFormation(round) {
-  const wave = round.level.waves[round.wave];
-  const formations = brigadeFormations[wave.formation];
-  const lineup = formations[round.formation % formations.length];
-  const armored = wave.hp > 1;
-  for (const [index, x] of lineup.entries()) {
-    round.enemies.push({
-      x, lane: x, y: -16 - index * (wave.formation === 'echo' ? 25 : 14),
-      radius: armored ? 16 : 12, hp: wave.hp, speed: wave.speed,
-      points: armored ? 35 : 10, armored, weave: wave.weave,
-    });
-  }
-  round.formation++;
-}
-
-function fire(round) {
-  for (let index = 0; index < round.squad; index++) {
-    round.shots.push({x: round.x + squadOffset(index, round.squad), y: BOARD.squadY - 16, vx: 0});
-  }
-  for (let tier = 1; tier <= round.spread; tier++) {
-    const vx = tier === 1 ? 74 : 135;
-    round.shots.push({x: round.x, y: BOARD.squadY - 16, vx});
-    round.shots.push({x: round.x, y: BOARD.squadY - 16, vx: -vx});
-  }
-}
-
-function takeHit(round) {
-  if (round.grace > 0) return;
-  round.shields--;
-  round.hitsTaken++;
-  round.grace = 0.85;
-  if (!round.shields) round.phase = 'lost';
-}
-
-function enterNextWave(round) {
-  round.wave++;
-  round.formation = 0;
-  round.spawnIn = 0.55;
-  if (round.wave === round.level.waves.length) {
-    round.enemies = [];
-    const plan = round.level.boss;
-    round.boss = {...plan, x: 180, y: 74, rx: 40, ry: 24, maxHp: plan.hp, pulseIn: 2, volleys: 0};
-  }
-}
-
-function updateDoors(round, dt) {
-  for (const door of round.doors) {
-    const pickup = door.pickup;
-    if (pickup) {
-      pickup.y += round.level.dropSpeed * dt;
-      const progress = clamp((pickup.y - DOOR.y) / 150, 0, 1);
-      pickup.x = door.x + (door.catchX - door.x) * progress;
-      const nearSquad = Math.abs(pickup.y - BOARD.squadY) <= 16;
-      if (nearSquad && Math.abs(pickup.x - round.x) <= 19) {
-        if (door.kind === 'recruits') round.squad += 2;
-        else round.spread++;
-        round.shields = Math.min(3, round.shields + 1);
-        if (round.lastPickup && round.lastPickup.kind !== door.kind &&
-            round.elapsed - round.lastPickup.at <= RELAY_WINDOW) {
-          round.score += RELAY_BONUS;
-          round.relayUntil = round.elapsed + 1.55;
+  level.gates.forEach((pair, index) => {
+    const y = BOARD.squadY - (2.2 + index * level.tempo) * r.speed;
+    const values = pair.slice();
+    r.gates.push({ y, values, chargeable: pair.map((v) => v < 0), flash: [0, 0] });
+    const pattern = level.formation[index];
+    const columns = { L: [0], C: [1], R: [2], D: [0, 2], S: index % 2 ? [1, 2] : [0, 1] }[pattern];
+    const depth = 2 + Number(levelIndex >= 3) + Number(levelIndex >= 8);
+    for (const lane of columns) {
+      for (let row = 0; row < depth; row++) {
+        const count = row % 2 ? 3 : 2;
+        for (let i = 0; i < count; i++) {
+          const base = LANES[lane] + (i - (count - 1) / 2) * 25;
+          const armored = levelIndex >= 3 && i === 1 && (row === 0 || levelIndex >= 8);
+          r.enemies.push({
+            base,
+            x: base,
+            y: y - 156 - row * 29,
+            hp: armored ? 3 : 1,
+            armored,
+            weave: levelIndex === 0 ? 0 : levelIndex === 1 ? 26 : 14,
+            hit: 0,
+          });
         }
-        round.lastPickup = {kind: door.kind, at: round.elapsed};
-        door.tier++;
-        door.pickup = null;
-        door.reopenIn = 3;
-        moveSquad(round, round.x);
-      } else if (pickup.y > BOARD.squadY + 16) {
-        door.pickup = null;
-        door.reopenIn = 2;
       }
-    } else if (door.points === 0 && door.tier < door.hitPoints.length) {
-      door.reopenIn -= dt;
-      if (door.reopenIn <= 0) door.points = door.hitPoints[door.tier];
     }
-  }
+  });
+  return r;
 }
 
-function updateTargets(round, dt) {
-  if (round.boss) {
-    const boss = round.boss;
-    const bossStart = round.level.waves.at(-1).end;
-    boss.x = 180 + Math.sin((round.elapsed - bossStart) * 0.72) * boss.swing;
-    boss.pulseIn -= dt;
-    if (boss.pulseIn <= 0) {
-      const fan = boss.pattern === 'fan' || (boss.pattern === 'mixed' && boss.volleys % 2 === 1);
-      const targets = fan ? [87, 180, 273] : [round.x - 15, round.x + 15];
-      const y = boss.y + boss.ry;
-      const flight = (BOARD.squadY - y) / 160;
-      for (const [index, target] of targets.entries()) {
-        const x = boss.x + (index - (targets.length - 1) / 2) * 23;
-        round.pulses.push({x, y, vx: (target - x) / flight});
-      }
-      boss.volleys++;
-      boss.pulseIn += boss.interval;
-    }
+function startRound(r) {
+  if (r.phase === 'ready' || r.phase === 'paused') r.phase = 'running';
+}
+
+function pauseRound(r) {
+  if (r.phase === 'running') r.phase = 'paused';
+}
+
+function effect(r, x, y, kind, text = '') {
+  if (r.effects.length === 32) r.effects.shift();
+  r.effects.push({ x, y, kind, text, at: r.elapsed });
+}
+
+function lose(r, why) {
+  r.phase = 'lost';
+  r.loss = why;
+}
+
+function damage(r, cost, why) {
+  if (r.grace > 0) return;
+  const lost = Math.min(r.squad, cost);
+  r.squad -= lost;
+  r.hitsTaken++;
+  r.grace = 0.6;
+  effect(r, r.x, BOARD.squadY - 42, 'hit', '−' + lost);
+  if (!r.squad) lose(r, why);
+}
+
+function crossGate(r, gate) {
+  const value = gate.values[Number(r.x >= 180)];
+  const before = r.squad;
+  r.wave++;
+  if (value < 0) {
+    damage(r, -value, 'Charge red gates or take the other side.');
     return;
   }
-
-  round.spawnIn -= dt;
-  if (round.spawnIn <= 0) {
-    spawnFormation(round);
-    round.spawnIn += round.level.waves[round.wave].interval;
-  }
-  for (const enemy of round.enemies) {
-    enemy.y += enemy.speed * dt;
-    const x = enemy.lane + Math.sin(enemy.y * 0.025 + enemy.lane * 0.05) * enemy.weave;
-    enemy.x = clamp(x, LANE_WIDTH + enemy.radius, BOARD.width - LANE_WIDTH - enemy.radius);
-    if (enemy.y > BOARD.squadY + 9) {
-      enemy.hp = 0;
-      takeHit(round);
-    }
-  }
-  round.enemies = round.enemies.filter(enemy => enemy.hp > 0);
+  if (value === 'Boost') r.boost = true;
+  else r.squad = Math.min(MAX_SQUAD, value === '×2' ? r.squad * 2 : r.squad + value);
+  r.peak = Math.max(r.peak, r.squad);
+  r.score += 50 + (r.squad - before) * 5;
+  effect(
+    r,
+    r.x,
+    BOARD.squadY - 42,
+    'reward',
+    value === 'Boost' ? 'RAPID FIRE' : r.squad === MAX_SQUAD ? 'MAX' : '+' + (r.squad - before),
+  );
 }
 
-function updateShots(round, dt) {
-  const boss = round.boss;
-  const survivors = [];
-  for (const shot of round.shots) {
-    shot.x += shot.vx * dt;
-    shot.y -= 350 * dt;
-    if (shot.x < 0 || shot.x > BOARD.width || shot.y < -8) continue;
-    const door = round.doors.find(gate => gate.points > 0 &&
-      Math.abs(shot.x - gate.x) <= DOOR.halfWidth && Math.abs(shot.y - DOOR.y) <= DOOR.halfHeight);
-    if (door) {
-      door.points--;
-      if (door.points === 0) door.pickup = {x: door.x, y: DOOR.y + DOOR.halfHeight + 12};
-      continue;
+function fire(r) {
+  const count = Math.min(9, 1 + Math.ceil((r.squad - 1) / 5));
+  // Larger groups have a denser volley and a shorter gap between volleys.
+  for (let i = 0; i < count; i++) {
+    const offset = (i - (count - 1) / 2) * 11;
+    r.shots.push({ x: r.x + offset, y: BOARD.squadY - 19 });
+  }
+  r.cooldown += (0.23 - 0.0016 * r.squad) * (r.boost ? 0.67 : 1);
+}
+
+function updateShots(r, dt) {
+  const gate = r.gates[0],
+    boss = r.boss;
+  for (const s of r.shots) {
+    s.y -= 590 * dt;
+    if (gate && Math.abs(s.y - gate.y) < 13) {
+      const i = Number(s.x >= 180);
+      if (gate.chargeable[i] && gate.values[i] < GATE_CAP) {
+        gate.values[i]++;
+        gate.flash[i] = r.elapsed + 0.09;
+        s.spent = true;
+        continue;
+      }
     }
-    if (boss && Math.abs(shot.x - boss.x) < boss.rx && Math.abs(shot.y - boss.y) < boss.ry) {
-      if (boss.hp > 0 && --boss.hp === 0) {
-        round.score += 200;
-        round.phase = 'won';
+    if (boss && Math.abs(s.y - boss.y) < 38 && Math.abs(s.x - boss.x) < 48) {
+      s.spent = true;
+      boss.hit = r.elapsed + 0.065;
+      if (boss.hp % 12 === 0) effect(r, s.x, s.y, 'burst');
+      if (--boss.hp === 0) {
+        r.score += 300 + 10 * r.squad + Math.floor(r.level.time - r.elapsed) * 10;
+        r.phase = 'won';
+        effect(r, boss.x, boss.y, 'reward');
+        break;
       }
       continue;
     }
-    const enemy = round.enemies.find(target => target.hp > 0 &&
-      Math.hypot(shot.x - target.x, shot.y - target.y) < target.radius + 2);
+    const enemy = r.enemies.find(
+      (e) => e.hp > 0 && e.y >= -5 && Math.abs(e.y - s.y) < 15 && Math.abs(e.x - s.x) < 14,
+    );
     if (enemy) {
-      if (--enemy.hp === 0) round.score += enemy.points;
-    } else {
-      survivors.push(shot);
+      s.spent = true;
+      enemy.hit = r.elapsed + 0.08;
+      if (--enemy.hp === 0) {
+        r.score += enemy.armored ? 30 : 10;
+        effect(r, enemy.x, enemy.y, 'burst');
+      }
     }
   }
-  round.shots = survivors;
-  round.enemies = round.enemies.filter(enemy => enemy.hp > 0);
+  r.shots = r.shots.filter((s) => !s.spent && s.y > 0);
 }
 
-function advance(round, step, targetX) {
-  if (round.phase !== 'running') return;
-  const dt = Math.min(step, round.level.time - round.elapsed);
-  if (dt <= 0) return;
-  round.elapsed += dt;
-  const wave = round.level.waves[round.wave];
-  if (wave && round.elapsed >= wave.end) enterNextWave(round);
-
-  const movement = clamp(targetX - round.x, -265 * dt, 265 * dt);
-  moveSquad(round, round.x + movement);
-  round.grace = Math.max(0, round.grace - dt);
-  updateTargets(round, dt);
-  if (round.phase === 'lost') return;
-
-  round.cooldown -= dt;
-  if (round.cooldown <= 0) {
-    fire(round);
-    round.cooldown += 0.27;
+function updateBoss(r) {
+  const { level, levelIndex } = r;
+  const t = r.elapsed - level.bossAt;
+  if (!r.boss) {
+    r.enemies = [];
+    r.boss = { x: 180, y: 96, hp: level.boss.health, hit: 0, next: 1.1, attacks: 0, lanes: [], strike: 0 };
   }
-  updateShots(round, dt);
-  if (round.phase === 'won') return;
-  updateDoors(round, dt);
-
-  for (const pulse of round.pulses) {
-    pulse.x += pulse.vx * dt;
-    pulse.y += 160 * dt;
-    // The leader carries the shield. Recruits don't widen its hitbox.
-    if (Math.abs(pulse.y - BOARD.squadY) < 11 && Math.abs(pulse.x - round.x) < 17) {
-      pulse.spent = true;
-      takeHit(round);
+  const b = r.boss;
+  b.x = 180 + Math.sin(t * (0.7 + levelIndex * 0.038)) * level.boss.swing;
+  if (t >= b.next) {
+    const lane = laneAt(r.x);
+    b.lanes = [lane];
+    if (levelIndex >= 4 && b.attacks % 2 === 1) {
+      b.lanes.push(lane === 1 ? (b.attacks % 4 === 1 ? 2 : 0) : 1);
     }
+    b.attacks++;
+    b.strike = t + 1.35 - 0.038 * levelIndex;
+    b.next += level.boss.interval;
   }
-  round.pulses = round.pulses.filter(pulse => !pulse.spent && pulse.y < BOARD.height + 8);
-  if (round.elapsed >= round.level.time) round.phase = 'lost';
+  if (b.lanes.length && t >= b.strike) {
+    if (b.lanes.includes(laneAt(r.x)))
+      damage(r, 5 + levelIndex, 'Move out of the red lanes before they flash.');
+    for (const i of b.lanes) effect(r, LANES[i], BOARD.squadY, 'slam');
+    b.lanes = [];
+  }
+}
+
+function advance(r, step, targetX) {
+  if (r.phase !== 'running') return;
+  const dt = Math.min(step, r.level.time - r.elapsed);
+  r.elapsed += dt;
+  r.grace = Math.max(0, r.grace - dt);
+  r.effects = r.effects.filter((f) => r.elapsed - f.at < 0.72);
+  r.x = clamp(r.x + clamp(targetX - r.x, -365 * dt, 365 * dt), 67, 293);
+  // A short follow delay keeps the back row moving through each turn.
+  let leader = r.x;
+  for (let i = 0; i < r.trail.length; i++) {
+    r.trail[i] += (leader - r.trail[i]) * (1 - Math.exp(-32 * dt));
+    leader = r.trail[i];
+  }
+  if (r.elapsed >= r.level.bossAt) updateBoss(r);
+  else {
+    for (const gate of r.gates) gate.y += r.speed * dt;
+    if (r.gates[0]?.y >= BOARD.squadY) crossGate(r, r.gates.shift());
+    for (const e of r.enemies) {
+      e.y += r.speed * dt;
+      e.x = e.base + Math.sin(e.y * 0.024) * e.weave;
+      if (e.y >= BOARD.squadY) {
+        e.hp = 0;
+        if (Math.abs(e.x - r.x) < 27)
+          damage(
+            r,
+            (e.armored ? 4 : 2) + Math.floor(r.levelIndex / 4),
+            'Steer around a crowd or clear a path through it.',
+          );
+      }
+    }
+    r.enemies = r.enemies.filter((e) => e.hp > 0);
+  }
+  if (r.phase !== 'running') return;
+  r.cooldown -= dt;
+  if (r.cooldown <= 0) fire(r);
+  updateShots(r, dt);
+  if (r.phase === 'running' && r.elapsed >= r.level.time)
+    lose(r, 'Time ran out. Stay lined up with the boss between attacks.');
 }

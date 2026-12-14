@@ -11,7 +11,7 @@ def emit(source):
 mapping={key:emit(source)for key,source in [('core','games/quiet-core.js'),('ui','games/quiet-ui.js'),('css','games/quiet-ui.css'),('specs','games/quiet-specs.json')]}
 mapping['levels']={spec['id']:emit('games/quiet-levels/'+spec['id']+'.json')for spec in json.loads(Path('games/quiet-specs.json').read_text())}
 brigade = emit_bytes(b'\n'.join(Path(name).read_bytes() for name in
-    ('games/dot-brigade-levels.js', 'games/dot-brigade-core.js', 'games/dot-brigade.js')), '.js')
+    ('games/dot-brigade-levels.js', 'games/dot-brigade-core.js', 'games/dot-brigade-art.js', 'games/dot-brigade.js')), '.js')
 p=root/'index.html';s=p.read_text();assert s.count('__DOT_BRIGADE_MODULE__')==1
 playground = emit('games/playground.js')
 loader = Path('app/playground.js').read_text().replace('__PLAYGROUND_MODULE__', playground)
