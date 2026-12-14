@@ -9,6 +9,8 @@ markup='''
 <dialog id="creditsDialog" aria-labelledby="creditsTitle">
 <h2 id="creditsTitle" tabindex="-1" autofocus>Credits &amp; licenses</h2>
 <p>Third-party content included in DoPop is listed below. These notices are available offline; source links need an internet connection.</p>
+<h3>Playground speech</h3>
+<p>DoPop’s English prompts were synthesized with <a href="https://github.com/festvox/flite" target="_blank" rel="noopener noreferrer">Flite</a> using Carnegie Mellon University’s CMU ARCTIC SLT voice. Only generated audio is included. The picture cards and game illustrations were drawn for DoPop.</p>
 <h3>Derived word data: Words and Word Search</h3>
 <pre>'''+word_data_notice+'''</pre>
 <h3>Imported content: Word Guess dictionary</h3>

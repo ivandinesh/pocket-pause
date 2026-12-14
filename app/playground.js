@@ -32,13 +32,14 @@
         <path class="quiet" d="m16 10 5 5m0-5-5 5"/></svg>
       </button>
     </header>
-    <div class="toy-field"><canvas tabindex="0" aria-describedby="toyHint"></canvas></div>
+    <div class="toy-field"><div class="lesson" hidden></div><canvas tabindex="0" aria-describedby="toyHint"></canvas></div>
     <footer><span id="toyHint"></span><button hidden type="button" data-enable>Sound on</button>
       <button type="button" data-reset aria-label="Start over"><svg viewBox="0 0 24 24">
         <path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg></button>
     </footer>`;
   $('app').append(page);
   const canvas = page.querySelector('canvas');
+  const lesson = page.querySelector('.lesson');
   const volume = page.querySelector('[data-volume]');
   const enable = page.querySelector('[data-enable]');
   let session,
@@ -53,6 +54,7 @@
   function toggle() {
     $('soundButton').click();
     if (!sound) session?.silence();
+    else session?.speak?.();
     soundUI();
   }
   volume.onclick = enable.onclick = toggle;
@@ -99,18 +101,38 @@
   }
   function fillShelf() {
     shelf.replaceChildren();
-    for (const toy of library.toys) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.dataset.toy = toy.id;
-      const icon = document.createElement('canvas');
-      icon.width = icon.height = 256;
-      icon.setAttribute('aria-hidden', 'true');
-      icon.style.setProperty('--tint', toy.tint);
-      library.icon(icon, toy.id);
-      button.append(icon, toy.name);
-      button.onclick = () => navigate('#playground/' + toy.id);
-      shelf.append(button);
+    for (const [title, items] of [
+      ['Learning cards', library.cards],
+      ['Little games', library.littleGames],
+      ['Free play', library.toys],
+    ]) {
+      const row = document.createElement('section');
+      row.className = 'toy-row';
+      const heading = document.createElement('h2');
+      heading.textContent = title;
+      row.append(heading);
+      shelf.append(row);
+      for (const toy of items) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.toy = toy.id;
+        let icon;
+        if (toy.lesson) {
+          icon = document.createElement('span');
+          icon.innerHTML = library.lessonIcon(toy.id);
+        } else {
+          icon = document.createElement('canvas');
+          icon.width = icon.height = 256;
+
+          library.icon(icon, toy.id);
+        }
+        icon.className = 'toy-icon';
+        icon.style.setProperty('--tint', toy.tint);
+        icon.setAttribute('aria-hidden', 'true');
+        button.append(icon, toy.name);
+        button.onclick = () => navigate('#playground/' + toy.id);
+        row.append(button);
+      }
     }
   }
   async function route() {
@@ -141,7 +163,9 @@
         return;
       }
     }
-    selected = library.toys.find((t) => hash === '#playground/' + t.id);
+    selected = [...library.toys, ...library.cards, ...library.littleGames].find(
+      (t) => hash === '#playground/' + t.id,
+    );
     if (!selected) {
       if (previous) shelf.querySelector('[data-toy="' + previous.id + '"]').focus();
       return;
@@ -152,13 +176,24 @@
     page.dataset.toy = selected.id;
     soundUI();
     showPage('playground');
-    session = library.start(canvas, selected.id, () => {
+    lesson.hidden = !selected.lesson;
+    canvas.hidden = !!selected.lesson;
+    const getAudio = () => {
       if (!sound) return;
       audio ??= new (window.AudioContext || window.webkitAudioContext)();
       if (audio.state === 'suspended') audio.resume().catch(() => {});
       return audio;
-    });
-    canvas.focus({ preventScroll: true });
+    };
+    if (selected.lesson) {
+      session = library.startLearning(lesson, selected.id, getAudio, () => {
+        if (!sound) toggle();
+        else session.speak();
+      });
+      if (sound) session.speak();
+    } else {
+      session = library.start(canvas, selected.id, getAudio);
+      canvas.focus({ preventScroll: true });
+    }
   }
   window.addEventListener('hashchange', route);
   route();

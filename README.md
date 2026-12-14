@@ -448,8 +448,20 @@ Ant Tap is a 30-second, full-viewport game. Tap or click the moving ants to scor
 
 The Puzzles and Playground switch keeps the original game order and opens a second home at `/#playground`. A toy can be bookmarked directly, for example `/#playground/shapes`. Back or Escape returns to the toy shelf.
 
+- Learning cards have 43 English words. Numbers pair numerals with apples from 0 to 10. Colors, Animals and Vehicles use original SVG illustrations. Tap the picture to hear it, then swipe, use the arrows or press Left and Right.
+- Shape Match pairs a silhouette with its shape. Feed Bunny counts up to five carrots. Big & Small compares two sizes of the same animal. Find It cycles through the four decks. Prompts can be replayed and an incorrect tap allows another try.
 - Balloon Pop, Bubble Wrap and Peekaboo respond to taps. Fish Pond follows the food you drop and Bouncy Balls responds to throws.
 - Sound Shapes pairs random shapes and notes on touch. Letter keys repeat a particular sound. Xylophone accepts swipes or number keys 1–8.
 - Rainbow Ink and Kaleidoscope support multiple simultaneous fingers. Grow flowers in Tiny Garden, light up Fireworks or draw constellations in Star Trails.
 
-The activities have no timers or scores. Drawings last for the current session. Sound uses DoPop's opt-in control and locally synthesized Web Audio. All artwork is drawn locally. The verified offline package includes the module, which the app loads when Playground opens. Run `node scripts/test_playground_browser.cjs` against the built local preview to check first use offline, navigation, touch input and sound.
+The activities have no timers or scores. Drawings last for the current session. Sound uses DoPop's opt-in control. Tapping the large speaker or picture also turns on sound for the learning activities. The toys use locally synthesized Web Audio. All artwork is drawn locally. The verified offline package includes the module, which the app loads when Playground opens. Run `node scripts/test_playground_browser.cjs` against the built local preview to check first use offline, navigation, touch input and sound.
+
+The offline release caches one English audio file and uses Web Audio to play individual prompts. No microphone, speech service or installed voice is needed. The checked-in MP3 and its timing index can be regenerated together with `python3 scripts/make_playground_voice.py` using FFmpeg with Flite (CMU ARCTIC SLT) and libmp3lame. No speech engine or model ships in the app. See [Flite](https://github.com/festvox/flite/blob/master/COPYING) and [CMU ARCTIC](https://www.cs.cmu.edu/~awb/papers/ssw5/arctic.pdf). The offline credits also identify the voice.
+
+Activity design draws on everyday play described by UNICEF in [How to introduce maths to your toddler](https://www.unicef.org/parenting/child-development/how-introduce-maths-your-toddler). The games, illustrations and prompts are independently written. No branding, graphics or game content from other children's apps are used.
+
+## Dot Brigade
+
+Open `/?game=dotBrigade`. Steer the captain across the bridge, build a squad of up to 60 runners, charge red gates and dodge the boss's marked lanes. Each of the 12 routes has three stars available for a win, reaching the squad goal and taking no damage. The campaign keeps the original level order, unlocks and best scores. Sound follows the existing preference.
+
+Run `node scripts/test_dot_brigade.cjs` to check a three-star path on each route with decisions every 300 ms and losses when holding a single lane. The browser test in `scripts/test_dot_brigade_browser.cjs` uses the built preview for keyboard and touch input, level progression, save compatibility and offline play.

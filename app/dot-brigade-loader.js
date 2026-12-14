@@ -15,7 +15,7 @@
     retryLoad.hidden = true;
 
     pending = import('__DOT_BRIGADE_MODULE__').then(({mountDotBrigade}) => {
-      mountDotBrigade(page);
+      mountDotBrigade(page, {enabled: () => sound, toggle: () => $('soundButton').click(), beep});
       mounted = true;
     }).catch(() => {
       page.querySelector('.brigade-overlay h2').textContent = 'Could not open Dot Brigade';
