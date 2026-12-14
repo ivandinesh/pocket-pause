@@ -1,0 +1,10 @@
+{
+  "food": ["Apple", "Banana", "Pear", "Strawberry", "Grapes", "Watermelon", "Carrot", "Tomato", "Broccoli", "Corn", "Bread", "Egg"],
+  "feelings": ["Happy", "Sad", "Angry", "Scared", "Surprised", "Calm", "Excited", "Worried"],
+  "geometry": ["Circle", "Square", "Triangle", "Rectangle", "Oval", "Star", "Heart", "Diamond", "Pentagon", "Hexagon"],
+  "positions": ["In", "On", "Under", "Above", "Beside", "Between", "Behind", "In front of"],
+  "letters": ["Apple", "Ball", "Cat", "Dog", "Elephant", "Frog", "Grapes", "Hat", "Igloo", "Jellyfish", "Kite", "Lion", "Moon", "Nest", "Owl", "Pig", "Queen", "Rabbit", "Sun", "Train", "Umbrella", "Van", "Whale", "Fox", "Yo-yo", "Zebra"],
+  "rhymes": [["Cat", "Hat"], ["Bee", "Tree"], ["Moon", "Spoon"], ["Fox", "Box"], ["Star", "Car"], ["Train", "Rain"], ["Pig", "Fig"], ["Boat", "Goat"], ["Bear", "Pear"], ["Sun", "Bun"]],
+  "teens": ["Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"],
+  "adding": [[1,1], [2,1], [2,2], [3,2], [4,1], [3,3], [5,2], [4,4], [5,4], [5,5]]
+}

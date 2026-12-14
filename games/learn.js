@@ -1,24 +1,35 @@
-// One decoded audio buffer is shared across decks. Positions are in seconds.
-const speechIndex = __SPEECH_INDEX__;
-let voiceBuffer;
-function loadVoice(ctx) {
-  return (voiceBuffer ??= fetch('__SPEECH_URL__')
+// Only decode the pack being used. The offline worker caches all three MP3s.
+const speechPacks = __SPEECH_PACKS__;
+let activeVoice;
+function loadVoice(ctx, url) {
+  if (activeVoice?.url === url) return activeVoice.buffer;
+  const buffer = fetch(url)
     .then((r) => {
       if (!r.ok) throw Error('Missing audio');
       return r.arrayBuffer();
     })
     .then((bytes) => ctx.decodeAudioData(bytes))
     .catch((error) => {
-      voiceBuffer = null;
+      if (activeVoice?.buffer === buffer) activeVoice = null;
       throw error;
-    }));
+    });
+  activeVoice = { url, buffer };
+  return buffer;
 }
 export const cards = [
-  ['numbers', 'Numbers', '#a09bed'],
-  ['colors', 'Colors', '#e995b0'],
-  ['animals', 'Animals', '#f7a755'],
-  ['vehicles', 'Vehicles', '#69bfb6'],
-].map(([id, name, tint]) => ({ id, name, tint, lesson: true, hint: 'Tap to hear. Swipe to turn.' }));
+  ['numbers', 'Numbers', '#a09bed', 'Can you count the apples?'],
+  ['colors', 'Colors', '#e995b0', 'Find this color near you.'],
+  ['animals', 'Animals', '#f7a755', 'What sound might it make?'],
+  ['vehicles', 'Vehicles', '#69bfb6', 'Where can it travel?'],
+  ['food', 'Food', '#ee9e90', 'How might it taste?'],
+  ['feelings', 'Feelings', '#f6b860', 'Can you make this face?'],
+  ['geometry', 'Shapes', '#929add', 'Find this shape in the room.'],
+  ['positions', 'Where?', '#83c8ad', 'Put a toy in the same place.'],
+  ['letters', 'Alphabet', '#d49acc', 'Spot this letter in a book.'],
+  ['rhymes', 'Rhymes', '#efb15d', 'Say both words together.'],
+  ['teens', '11 to 20', '#94b6ed', 'Ten and how many more?'],
+  ['adding', 'Adding', '#73bfaf', 'Count both groups together.'],
+].map(([id, name, tint, hint]) => ({ id, name, tint, hint, lesson: true }));
 export const littleGames = [
   ['match', 'Shape Match', '#a69feb', 'Tap the matching shape.'],
   ['snacks', 'Feed Bunny', '#72c387', 'Tap each carrot to feed Bunny.'],
@@ -39,7 +50,7 @@ function mix(items) {
 }
 
 export function startLearning(root, id, getAudio, hear) {
-  const deck = decks[id];
+  const deck = decks[id] || moreCards[id];
   const controller = new AbortController();
   const options = { signal: controller.signal };
   let index = 0,
@@ -57,6 +68,7 @@ export function startLearning(root, id, getAudio, hear) {
           ? `<div class="turn">
         <button type="button" aria-label="Previous card">${chevron}</button>
         <span aria-live="polite"></span>
+        ${id === 'adding' ? '<button type="button" class="answer">Show answer</button>' : ''}
         <button type="button" aria-label="Next card">${chevron}</button></div>`
           : '<div class="choices"></div>'
       }
@@ -80,12 +92,19 @@ export function startLearning(root, id, getAudio, hear) {
     try {
       const ctx = getAudio();
       if (!ctx) return;
-      const buffer = await loadVoice(ctx);
+      const clips = await Promise.all(
+        words.map(async (word) => {
+          const url = Object.keys(speechPacks).find((key) => Object.hasOwn(speechPacks[key], word));
+          if (!url) throw Error('Missing prompt');
+          const buffer = await loadVoice(ctx, url);
+          const [start, duration] = speechPacks[url][word];
+          return { buffer, start, duration };
+        }),
+      );
       if (token !== voiceToken) return;
       let when = ctx.currentTime;
       listen.classList.add('speaking');
-      for (const word of words) {
-        const [start, duration] = speechIndex[word];
+      for (const { buffer, start, duration } of clips) {
         const node = ctx.createBufferSource();
         node.buffer = buffer;
         node.connect(ctx.destination);
@@ -107,25 +126,41 @@ export function startLearning(root, id, getAudio, hear) {
     }
   }
   function speak() {
-    listen.setAttribute('aria-label', 'Hear ' + prompt.join(' '));
+    if (!deck) listen.setAttribute('aria-label', 'Hear ' + prompt.join(' '));
     say(prompt);
   }
-  function card() {
-    const word = deck[index];
-    prompt = [word];
-    listen.setAttribute('aria-label', 'Hear ' + word);
-    const art = picture(word);
+  const answer = root.querySelector('.answer');
+  function card(revealed = false) {
+    const {
+      label,
+      art,
+      key = label,
+      spoken = label,
+    } = moreCards[id] ? extraCard(id, index, revealed) : { label: deck[index], art: picture(deck[index]) };
+    prompt = [key];
+    listen.setAttribute('aria-label', 'Hear ' + spoken);
     const scene =
-      id === 'numbers' ? '' : oval(100, 158, 66, 8, '#56527617') + glint(17, 47, 0.65) + glint(181, 122, 0.8);
+      id === 'numbers' || moreCards[id]
+        ? ''
+        : oval(100, 158, 66, 8, '#56527617') + glint(17, 47, 0.65) + glint(181, 122, 0.8);
     listen.innerHTML =
       illustration(scene + art) +
-      `<span class="word">${word}</span><span class="hear">${speaker} Hear it</span>`;
+      `<span class="word">${label}</span><span class="hear">${speaker} Hear it</span>`;
     root.querySelector('.turn span').textContent = index + 1 + ' / ' + deck.length;
     stage.style.setProperty(
       '--paper',
-      word === 'White' ? '#d2dff4' : id === 'colors' ? '#eef1fa' : backgrounds[index % backgrounds.length],
+      label === 'White' ? '#d2dff4' : id === 'colors' ? '#eef1fa' : backgrounds[index % backgrounds.length],
     );
+    if (answer) {
+      answer.setAttribute('aria-expanded', String(revealed));
+      answer.textContent = revealed ? 'Hide answer' : 'Show answer';
+    }
   }
+  if (answer)
+    answer.onclick = () => {
+      card(answer.getAttribute('aria-expanded') !== 'true');
+      speak();
+    };
   function turn(delta) {
     index = (index + delta + deck.length) % deck.length;
     card();
@@ -195,15 +230,23 @@ export function startLearning(root, id, getAudio, hear) {
       for (const size of mix(['Big', 'Small']))
         addChoice(size, group(100, 90, size === 'Big' ? 1 : 0.45, picture(animal)), size + ' ' + animal);
     } else {
-      const pool =
-        id === 'match' ? shapesList : [decks.animals, decks.vehicles, decks.colors, decks.numbers][index % 4];
+      const pools = [
+        decks.animals,
+        decks.vehicles,
+        decks.colors,
+        decks.numbers,
+        moreCards.food,
+        moreCards.geometry,
+      ];
+      const pool = id === 'match' ? shapesList : pools[index % pools.length];
       correct = pick(pool.filter((w) => w !== correct));
       const find = pool === decks.colors || pool === decks.numbers ? 'Find' : 'Find the';
       prompt = [find, correct];
       label = find + ' ' + correct.toLowerCase();
-      cue = id === 'match' ? shape(correct, '#45567a') : picture(correct);
+      const draw = pool === moreCards.geometry ? geometryArt : pool === moreCards.food ? foodArt : picture;
+      cue = id === 'match' ? shape(correct, '#45567a') : draw(correct);
       const others = mix(pool.filter((w) => w !== correct)).slice(0, index < 2 ? 1 : 2);
-      for (const word of mix([correct, ...others])) addChoice(word, picture(word));
+      for (const word of mix([correct, ...others])) addChoice(word, draw(word));
     }
     listen.setAttribute('aria-label', 'Hear ' + prompt.join(' '));
     listen.innerHTML =

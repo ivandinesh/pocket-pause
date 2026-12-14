@@ -113,7 +113,12 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     await tiles.first().waitFor();
   }
   // Speech tests use the real decoded MP3 from the service worker, even with no system voices.
-  const timings = require('../games/playground-en.json');
+  const extra = require('../games/learn-cards.json');
+  const timings = {
+    ...require('../games/playground-en.json'),
+    ...require('../games/explore-en.json'),
+    ...require('../games/reading-en.json'),
+  };
   const openLesson = async (id) => {
     await p.locator('.toy-shelf [data-toy="' + id + '"]').tap();
     await toy.locator('.lesson .listen').waitFor();
@@ -143,6 +148,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     );
   };
   const verifyVoice = async (word) => {
+    assert(timings[word], 'Missing voice for ' + word);
     await p.waitForFunction(
       ([start, length]) => {
         const clip = voices.at(-1);
@@ -180,6 +186,14 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     ['colors', 10, 1440, 900],
     ['vehicles', 10, 844, 390],
     ['animals', 12, 390, 844],
+    ['food', 12, 390, 844],
+    ['feelings', 8, 320, 568],
+    ['geometry', 10, 1440, 900],
+    ['positions', 8, 568, 320],
+    ['letters', 26, 390, 844],
+    ['rhymes', 10, 320, 568],
+    ['teens', 10, 844, 390],
+    ['adding', 10, 320, 568],
   ]) {
     await p.setViewportSize({ width, height });
     await openLesson(id);
@@ -188,7 +202,30 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     for (let i = 0; i < count; i++) {
       const label = await word.innerText();
       visited.add(label);
-      await verifyVoice(label);
+      if (id === 'letters') {
+        const letter = String.fromCharCode(65 + i);
+        assert.equal(label, extra.letters[i]);
+        assert.deepEqual((await listen.locator('.picture text').allTextContents()).slice(0, 2), [
+          letter,
+          letter.toLowerCase(),
+        ]);
+        await verifyVoice(letter);
+      } else if (id === 'rhymes') {
+        assert.equal(label, extra.rhymes[i].join(' · '));
+        await verifyVoice(extra.rhymes[i].join(' / '));
+      } else if (id === 'adding') {
+        const [a, b] = extra.adding[i];
+        const sum = a + ' + ' + b;
+        assert.equal(label, sum + ' = ?');
+        await verifyVoice(sum);
+        await toy.locator('.answer').tap();
+        const revealed = sum + ' = ' + (a + b);
+        assert.equal(await word.innerText(), revealed);
+        await verifyVoice(revealed);
+      } else {
+        if (id === 'teens') assert.equal(await listen.locator('.picture ellipse').count(), i + 11);
+        await verifyVoice(label);
+      }
       if (id === 'colors') {
         const swatch = listen.locator('svg.picture rect').first();
         const original = await swatch.evaluate((el) => getComputedStyle(el).fill);
@@ -243,6 +280,18 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     assert.equal(await word.innerText(), 'Well done!');
     await toy.locator('.lesson-stage:not(.solved)').waitFor();
     if (id === 'snacks') assert.equal(await buttons.count(), 3);
+    if (id === 'find') {
+      // Finish the remaining categories, including prompts that span two audio packs.
+      for (let i = 1; i < 6; i++) {
+        const answer = (await listen.getAttribute('aria-label')).split(' ').at(-1);
+        await verifyVoice(answer);
+        if (i === 4) assert(extra.food.includes(answer));
+        if (i === 5) assert(extra.geometry.includes(answer));
+        await toy.locator('.choices button[aria-label="' + answer + '"]').tap();
+        await verifyVoice('Well done');
+        await toy.locator('.lesson-stage:not(.solved)').waitFor();
+      }
+    }
     await exitLesson();
   }
   await p.goto(new URL('/#playground/vehicles', url).href);
@@ -263,7 +312,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 43 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 137 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);
