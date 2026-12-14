@@ -13,6 +13,24 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   p.on('pageerror', (error) => errors.push(error.message));
   await p.addInitScript(() => {
     window.notes = [];
+    window.voices = [];
+    window.voiceStops = 0;
+    const play = AudioBufferSourceNode.prototype.start;
+    const stop = AudioBufferSourceNode.prototype.stop;
+    AudioBufferSourceNode.prototype.start = function (when, start, length) {
+      if (this.buffer && length) {
+        const rate = this.buffer.sampleRate;
+        const samples = this.buffer.getChannelData(0).subarray(start * rate, (start + length) * rate);
+        const peak = samples.reduce((n, x) => Math.max(n, Math.abs(x)), 0);
+        voices.push({ start, length, peak });
+      }
+      return play.apply(this, arguments);
+    };
+    AudioBufferSourceNode.prototype.stop = function (...args) {
+      window.voiceStops++;
+      return stop.apply(this, args);
+    };
+
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (...args) {
       window.notes.push(this.frequency.value);
@@ -20,12 +38,14 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     };
   });
   await p.goto(url, { waitUntil: 'networkidle' });
-  await p.waitForFunction(() => navigator.serviceWorker.controller && !document.querySelector('#homePage').inert);
+  await p.waitForFunction(
+    () => navigator.serviceWorker.controller && !document.querySelector('#homePage').inert,
+  );
   const oldGames = await p.locator('.game-card:visible').allTextContents();
   assert.equal(oldGames.length, 42);
   await context.setOffline(true);
   await p.locator('.shelf-switch a').last().tap();
-  const tiles = p.locator('.toy-shelf button[data-toy]');
+  const tiles = p.locator('.toy-row:last-child button[data-toy]');
   await tiles.first().waitFor();
   assert.equal(await tiles.count(), 12);
   assert.equal(await p.locator('.game-card:visible').count(), 0);
@@ -92,6 +112,132 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     await toy.locator('[data-leave]').tap();
     await tiles.first().waitFor();
   }
+  // Speech tests use the real decoded MP3 from the service worker, even with no system voices.
+  const timings = require('../games/playground-en.json');
+  const openLesson = async (id) => {
+    await p.locator('.toy-shelf [data-toy="' + id + '"]').tap();
+    await toy.locator('.lesson .listen').waitFor();
+  };
+  const exitLesson = async () => {
+    await toy.locator('[data-leave]').tap();
+    await tiles.first().waitFor();
+  };
+  const assertControlsVisible = async () => {
+    assert(await fit());
+    assert(
+      await toy.locator('.lesson').evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return [...el.querySelectorAll('button')].every((b) => {
+          const a = b.getBoundingClientRect();
+          return (
+            a.width >= 44 &&
+            a.height >= 44 &&
+            a.left >= r.left - 1 &&
+            a.top >= r.top - 1 &&
+            a.right <= r.right + 1 &&
+            a.bottom <= r.bottom + 1
+          );
+        });
+      }),
+      'All learning controls fit',
+    );
+  };
+  const verifyVoice = async (word) => {
+    await p.waitForFunction(
+      ([start, length]) => {
+        const clip = voices.at(-1);
+        return clip && clip.start === start && clip.length === length && clip.peak > 0.02;
+      },
+      timings[word],
+      { timeout: 4000 },
+    );
+  };
+  const listen = toy.locator('.listen');
+  const word = listen.locator('.word');
+  await openLesson('animals');
+  assert.equal(await p.evaluate(() => voices.length), 0, 'Tap to opt in');
+  await listen.tap();
+  await verifyVoice('Cat');
+  await p.mouse.move(280, 320);
+  await p.mouse.down();
+  await p.mouse.move(90, 320, { steps: 5 });
+  await p.mouse.up();
+  assert.equal(await word.innerText(), 'Dog');
+  await verifyVoice('Dog');
+  assert(await p.evaluate(() => voiceStops >= 1));
+  await toy.locator('[data-volume]').tap();
+  const silentCount = await p.evaluate(() => voices.length);
+  await listen.focus();
+  await p.keyboard.press('ArrowRight');
+  assert.equal(await word.innerText(), 'Rabbit');
+  assert.equal(await p.evaluate(() => voices.length), silentCount);
+  await toy.locator('[data-reset]').tap();
+  await toy.locator('[data-volume]').tap();
+  await verifyVoice('Cat');
+  await exitLesson();
+  for (const [id, count, width, height] of [
+    ['numbers', 11, 320, 568],
+    ['colors', 10, 1440, 900],
+    ['vehicles', 10, 844, 390],
+    ['animals', 12, 390, 844],
+  ]) {
+    await p.setViewportSize({ width, height });
+    await openLesson(id);
+    const visited = new Set();
+    await assertControlsVisible();
+    for (let i = 0; i < count; i++) {
+      const label = await word.innerText();
+      visited.add(label);
+      await verifyVoice(label);
+      assert(await listen.locator('svg.picture').isVisible());
+      await p.keyboard.press('ArrowRight');
+    }
+    assert.equal(visited.size, count);
+    assert.equal(await word.innerText(), [...visited][0]);
+    await toy.getByLabel('Previous card').tap();
+    assert.equal(await word.innerText(), [...visited].at(-1));
+    await exitLesson();
+  }
+  for (const id of ['match', 'sizes', 'find', 'snacks']) {
+    await openLesson(id);
+    for (const [width, height] of [
+      [320, 568],
+      [844, 390],
+      [390, 844],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await assertControlsVisible();
+    }
+    const buttons = toy.locator('.choices button');
+    if (id === 'snacks') {
+      await buttons.first().tap();
+      await verifyVoice('One');
+      assert.equal(await word.innerText(), '1 / 2');
+      assert(await buttons.first().isDisabled());
+      await buttons.first().tap({ force: true });
+      assert.equal(await word.innerText(), '1 / 2');
+      await buttons.last().tap();
+      await verifyVoice('Two');
+    } else {
+      const answer = (await listen.getAttribute('aria-label')).split(' ').at(-1);
+      await verifyVoice(answer);
+      const right = toy.locator('.choices button[aria-label^="' + answer + '"]');
+      await toy.locator('.choices button:not([aria-label^="' + answer + '"])').tap();
+      await verifyVoice('Try again');
+      await right.tap();
+      await verifyVoice('Well done');
+    }
+    assert.equal(await word.innerText(), 'Well done!');
+    await toy.locator('.lesson-stage:not(.solved)').waitFor();
+    if (id === 'snacks') assert.equal(await buttons.count(), 3);
+    await exitLesson();
+  }
+  await p.goto(new URL('/#playground/vehicles', url).href);
+  await p.reload();
+  await listen.waitFor();
+  await listen.tap();
+  await verifyVoice('Car');
+  await exitLesson();
   await p.locator('.shelf-switch a').first().tap();
   assert.deepEqual(await p.locator('.game-card:visible').allTextContents(), oldGames);
   await p.locator('.game-card').first().click();
@@ -104,7 +250,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 43 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);
