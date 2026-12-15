@@ -21,13 +21,14 @@
  async function open(id){
   if(!ids.includes(id))return;const page=document.getElementById(id+'Page');showPage(id);
   if(controllers.has(id)){controllers.get(id).render();return;}
+  const loaded=globalThis.DOPopTelemetry?.load?.(id);
   page.querySelector('.quiet-note').textContent='Opening '+page.querySelector('h1').textContent+'…';
   try{
    const [,pack]=await Promise.all([engine(),data(id)]);validators[id]=value=>DoPopQuietCore.validSave(id,value,pack);
-   if(!page.classList.contains('active'))return;
-   if(!controllers.has(id)){const response=await fetch(assets.specs);if(!response.ok)throw Error('Game unavailable');const specs=await response.json(),spec=specs.find(s=>s.id===id);if(!page.classList.contains('active'))return;if(!controllers.has(id))controllers.set(id,DoPopQuietMount(id,pack,spec,env));}
-   controllers.get(id).render();
-  }catch{if(page.classList.contains('active')){page.querySelector('.quiet-note').textContent='This game could not open. Reconnect or finish the offline download, then try again. Your saves are unchanged.';page.querySelector('[data-quiet-retry-load]').hidden=false;}}
+   if(!page.classList.contains('active')){loaded?.('abandoned');return;}
+   if(!controllers.has(id)){const response=await fetch(assets.specs);if(!response.ok)throw Error('Game unavailable');const specs=await response.json(),spec=specs.find(s=>s.id===id);if(!page.classList.contains('active')){loaded?.('abandoned');return;}if(!controllers.has(id))controllers.set(id,DoPopQuietMount(id,pack,spec,env));}
+   controllers.get(id).render();loaded?.('ready');
+  }catch{loaded?.('failed');if(page.classList.contains('active')){page.querySelector('.quiet-note').textContent='This game could not open. Reconnect or finish the offline download, then try again. Your saves are unchanged.';page.querySelector('[data-quiet-retry-load]').hidden=false;}}
  }
  const template=document.getElementById('quietCards');document.querySelector('.game-grid').append(template.content.cloneNode(true));template.remove();
  for(const id of ids){const page=document.getElementById(id+'Page');page.querySelector('.back-button').onclick=()=>showPage('home');page.querySelector('[data-quiet-retry-load]').onclick=()=>open(id);document.querySelector('[data-quiet-game="'+id+'"]').onclick=()=>open(id);}

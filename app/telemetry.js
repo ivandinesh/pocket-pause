@@ -4,11 +4,18 @@
  let sdk=null,view='',started=null,foreground=0,visit=null,queue=[],budget=0;const recent=new Map(),startupErrors=[];
  const host=location.hostname==='dopop.fun'||location.hostname==='www.dopop.fun';
  function allowed(){if(!host)return false;try{return localStorage.getItem('dopop.analytics.disabled')!=='1';}catch{return false;}}
- const definitions={game_open:{game:[...games],theme:['light','dark'],display:['browser','standalone']},game_start:{game:[...games]},game_visit_end:{game:[...games],outcome:['not_started','started'],duration:['under_5s','5_30s','30s_2m','over_2m'],exit:['navigation','pagehide']},guide_play:{game:[...games]},offline_ready:{},offline_error:{stage:['register','install','status','repair'],reason:['unavailable','download_failed','cache_missing']},update:{result:['accepted','deferred','failed']},backup_export:{result:['prepared','failed']},backup_import:{result:['restored','rejected','rolled_back','rollback_failed']},install:{result:['installed','prompt_accepted','prompt_dismissed']},save_error:{view:[...views],reason:['quota','blocked','unknown']}};
+ const definitions={game_load:{game:[...games],result:['ready','failed','abandoned']},asset_error:{view:[...views],kind:['script','style','image']},game_open:{game:[...games],theme:['light','dark'],display:['browser','standalone']},game_start:{game:[...games]},game_visit_end:{game:[...games],outcome:['not_started','started'],duration:['under_5s','5_30s','30s_2m','over_2m'],exit:['navigation','pagehide']},guide_play:{game:[...games]},offline_ready:{},offline_error:{stage:['register','install','status','repair'],reason:['unavailable','download_failed','cache_missing']},update:{result:['accepted','deferred','failed']},backup_export:{result:['prepared','failed']},backup_import:{result:['restored','rejected','rolled_back','rollback_failed']},install:{result:['installed','prompt_accepted','prompt_dismissed']},save_error:{view:[...views],reason:['quota','blocked','unknown']}};
  function attributes(name,input){const schema=definitions[name];if(!schema)return null;const out={};for(const [key,values]of Object.entries(schema))if(values.includes(input?.[key]))out[key]=input[key];return out;}
  function deliver(item){if(!allowed()){queue=[];return;}if(!sdk){if(queue.length<40)queue.push(item);return;}try{if(item.kind==='event')sdk.api.pushEvent('dopop.'+item.name,item.attributes,'dopop',{skipDedupe:['game_open','game_start','game_visit_end'].includes(item.name)});else sdk.api.pushMeasurement({type:'dopop.'+item.name,values:item.values},{context:item.context});}catch{/* Measurement must not interrupt play. */}}
- function signal(name,input={}){if(!allowed()||budget>=200)return;const attrs=attributes(name,input);if(!attrs)return;const key=name+JSON.stringify(attrs),now=performance.now();if(['save_error','offline_error','offline_ready','update'].includes(name)){const previous=recent.get(key);if(previous!==undefined&&now-previous<60000)return;recent.set(key,now);}budget++;deliver({kind:'event',name,attributes:attrs});}
+ function signal(name,input={}){if(!allowed()||budget>=200)return;const attrs=attributes(name,input);if(!attrs)return;const key=name+JSON.stringify(attrs),now=performance.now();if(['save_error','offline_error','offline_ready','update','asset_error'].includes(name)){const previous=recent.get(key);if(previous!==undefined&&now-previous<60000)return;recent.set(key,now);}budget++;deliver({kind:'event',name,attributes:attrs});}
  function measure(name,value,context){if(!allowed()||budget>=200||!Number.isFinite(value)||value<0)return;budget++;deliver({kind:'measurement',name,values:{[name==='game_visit'?'foreground_ms':'duration_ms']:Math.round(value)},context});}
+ // Lazy-load wall time includes network, parsing and mounting, not gameplay or FPS.
+ function load(game){
+  if(!allowed()||!games.has(game))return ()=>{};
+  const start=performance.now();let ended=false;
+  return result=>{if(ended||!['ready','failed','abandoned'].includes(result))return;ended=true;
+   signal('game_load',{game,result});measure('game_load',performance.now()-start,{game,result});};
+ }
  function elapsed(){return foreground+(started!==null?Math.max(0,performance.now()-started):0);}
  function durationBucket(ms){return ms<5000?'under_5s':ms<30000?'5_30s':ms<120000?'30s_2m':'over_2m';}
  function finish(exit='navigation'){
@@ -45,12 +52,15 @@
  addEventListener('pagehide',()=>finish('pagehide'));
  addEventListener('pageshow',e=>{if(e.persisted&&!visit&&games.has(view))begin();});
  function startup(event){if(!allowed()||sdk||startupErrors.length>=3)return;startupErrors.push(event.filename?{filename:cleanURL(event.filename),lineno:event.lineno||0,colno:event.colno||0,function:'startup'}:null);}
- addEventListener('error',startup);addEventListener('unhandledrejection',startup);
+ addEventListener('error',event=>{
+  const tag=event.target?.tagName,kind=tag==='SCRIPT'?'script':tag==='LINK'&&event.target.rel==='stylesheet'?'style':tag==='IMG'?'image':null;
+  if(kind)signal('asset_error',{view:views.has(view)?view:'home',kind});else if(!tag)startup(event);
+ },true);addEventListener('unhandledrejection',startup);
  document.addEventListener('click',event=>{const button=event.target.closest?.('[data-play-game]');if(button)signal('guide_play',{game:button.dataset.playGame});},true);
  document.addEventListener('DOMContentLoaded',()=>{
   const active=document.querySelector('.page.active'),path=location.pathname.replace(/\/$/,'');const guide=catalogue.find(g=>path==='/games/'+g.slug);
   select(active?(active.id==='homePage'?'home':active.id.replace(/Page$/,'')):guide?'guide.'+guide.id:'guides');
   measure('app_ready',performance.now(),{surface:active?'app':'guide'});
  },{once:true});
- globalThis.DOPopTelemetry={signal,view:select,play,attach,filter,allowed};
+ globalThis.DOPopTelemetry={signal,view:select,play,load,attach,filter,allowed};
 })();

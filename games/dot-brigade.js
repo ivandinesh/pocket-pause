@@ -273,6 +273,7 @@ export function mountDotBrigade(page, sound) {
     if (round.phase !== 'running') {
       const first = round.phase === 'ready';
       startRound(round);
+      globalThis.DOPopTelemetry?.play?.('dotBrigade');
       status.textContent = first ? 'Run started' : 'Run resumed';
       lastFrame = performance.now();
       frameId = requestAnimationFrame(tick);

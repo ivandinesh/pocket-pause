@@ -13,6 +13,25 @@ const root=path.join(__dirname,'..'),dist=path.join(root,'dist'),runtime=JSON.pa
   return route.fulfill({status:200,headers,contentType:({'.js':'application/javascript','.css':'text/css','.png':'image/png','.webmanifest':'application/manifest+json'})[path.extname(file)]||'text/html',body:fs.readFileSync(file)});
  });const p=await c.newPage();p.on('pageerror',error=>errors.push(error.message));await p.goto('https://www.dopop.fun/?private=PRIVATE_QUERY',{waitUntil:'networkidle'});return{c,p,batches,errors};}
  const {c,p,batches,errors}=await setup();await p.waitForFunction(()=>!!window.faro);assert.equal(await p.locator('.game-card').count(),42);
+ // Observe the actual application adapter locally; restore the real SDK for privacy checks below.
+ await p.evaluate(()=>{window.usage=[];DOPopTelemetry.attach({api:{setView(){},pushMeasurement(){},pushEvent:(name,attrs)=>usage.push({name,attrs})}});});
+ for(const [id,name]of [['antTap','Ant Tap'],['dotBrigade','Dot Brigade']]){
+  await p.locator('.game-card').filter({has:p.locator('.card-copy b').getByText(name,{exact:true})}).click();
+  const game=p.locator('#'+id+'Page');
+  assert.equal(await p.evaluate(id=>usage.filter(e=>e.name==='dopop.game_start'&&e.attrs.game===id).length,id),0,'opening alone is not gameplay');
+  if(id==='antTap'){
+   await game.getByRole('button',{name:'Play',exact:true}).click();
+   await game.getByRole('button',{name:'Pause',exact:true}).click();
+   await game.getByRole('button',{name:'Resume',exact:true}).click();
+  }else{
+   await game.getByRole('heading',{name:'Build your squad'}).waitFor();
+   await game.locator('.brigade-arena').focus();await p.keyboard.press('ArrowLeft');await p.keyboard.press('ArrowRight');
+  }
+  assert.equal(await p.evaluate(id=>usage.filter(e=>e.name==='dopop.game_start'&&e.attrs.game===id).length,id),1,'one start per visit');
+  await game.locator('.back-button').click();
+ }
+ assert.equal(await p.evaluate(()=>usage.filter(e=>e.name==='dopop.game_load'&&e.attrs.game==='dotBrigade'&&e.attrs.result==='ready').length),1);
+ await p.evaluate(()=>DOPopTelemetry.attach(faro));
  for(const game of JSON.parse(fs.readFileSync(path.join(root,'seo/games.json')))){await p.locator('.game-card').filter({has:p.locator('.card-copy b').getByText(game.name,{exact:true})}).click();if(game.id in JSON.parse(fs.readFileSync(path.join(root,'games/quiet-pack-manifest.json'))).levels)await p.locator('#'+game.id+'Page .quiet-cell').first().waitFor();await p.locator('#'+game.id+'Page .back-button').first().click();}
  // Actual game-produced records must round-trip through the new validator unchanged.
  await p.evaluate(()=>DoPopSaveSafety.validate({app:'dopop',version:1,entries:DoPopSaveSafety.snapshot(localStorage)}));

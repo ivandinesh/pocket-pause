@@ -50,3 +50,25 @@ console.log('PASS: gameplay starts deduplicate per visit, open-only exits, wrong
  assert.equal(safe.payload.type,'SyntaxError');assert.equal(safe.payload.stacktrace.frames[0].lineno,42);assert.equal(safe.payload.stacktrace.frames[0].filename,'https://evil.example');
 }
 console.log('PASS: exception payload privacy keeps source coordinates without arbitrary message/context or external paths.');
+
+{
+ const e=environment();e.T.attach({api:e.api});
+ const end=e.T.load('memoryPairs');e.time(450);end('ready');end('failed');
+ assert.equal(e.events.filter(x=>x.name==='dopop.game_load').length,1);
+ assert.equal(e.measurements[0].value.values.duration_ms,350);
+ assert.equal(e.measurements[0].options.context.game,'memoryPairs');
+ for(const result of ['failed','abandoned']){const done=e.T.load('dotBrigade');e.time(500);done(result);}
+ assert.equal(e.events.filter(x=>x.name==='dopop.game_load').length,3);
+ e.T.load('PRIVATE_UNKNOWN_GAME')('ready');
+ const count=e.events.length;e.optOut(true);e.T.load('memoryPairs')('ready');assert.equal(e.events.length,count);e.optOut(false);
+ e.listeners.error({target:{tagName:'SCRIPT',src:'https://example.com/PRIVATE?token=SECRET'}});
+ e.listeners.error({target:{tagName:'SCRIPT'}});
+ assert.equal(e.events.filter(x=>x.name==='dopop.asset_error').length,1,'resource errors deduplicate');
+ e.listeners.error({target:{tagName:'LINK',rel:'stylesheet'}});e.listeners.error({target:{tagName:'IMG'}});
+ assert.equal(e.events.filter(x=>x.name==='dopop.asset_error').length,3);
+ assert(!JSON.stringify(e.events).includes('PRIVATE'));assert(!JSON.stringify(e.events).includes('SECRET'));
+ assert.equal(e.startup.length,0,'resource failures are not mislabeled JavaScript exceptions');
+ const early=environment();early.listeners.error({target:{tagName:'LINK',rel:'preload'}});early.listeners.error({target:{tagName:'VIDEO'}});early.T.attach({api:early.api});assert.equal(early.startup.length,0,'unclassified resource errors are not startup exceptions');
+}
+for(const options of [{host:'localhost'},{off:true},{blocked:true}]){const e=environment(options);e.T.attach({api:e.api});e.T.load('memoryPairs')('failed');e.listeners.error({target:{tagName:'SCRIPT'}});assert.equal(e.events.length,0);assert.equal(e.measurements.length,0);}
+console.log('PASS: lazy-load outcomes and duration are single-use, allowlisted and opt-out aware; asset failures are classified without URLs and deduplicated.');
