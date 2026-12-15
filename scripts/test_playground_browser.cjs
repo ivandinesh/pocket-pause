@@ -114,11 +114,15 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   }
   // Speech tests use the real decoded MP3 from the service worker, even with no system voices.
   const extra = require('../games/learn-cards.json');
-  const activities = require('../games/activities-en.json');
+  const activities = { ...require('../games/activities-en.json'), ...require('../games/find-en.json') };
   const timings = {
     ...require('../games/playground-en.json'),
     ...require('../games/explore-en.json'),
     ...require('../games/reading-en.json'),
+    ...require('../games/vocabulary-en.json'),
+    ...require('../games/everyday-en.json'),
+    ...require('../games/pairs-en.json'),
+    ...require('../games/math-en.json'),
     ...activities,
   };
   const openLesson = async (id) => {
@@ -192,18 +196,26 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   await verifyVoice('Cat');
   await exitLesson();
   for (const [id, count, width, height] of [
-    ['numbers', 11, 320, 568],
-    ['colors', 10, 1440, 900],
-    ['vehicles', 10, 844, 390],
-    ['animals', 12, 390, 844],
-    ['food', 12, 390, 844],
-    ['feelings', 8, 320, 568],
-    ['geometry', 10, 1440, 900],
-    ['positions', 8, 568, 320],
-    ['letters', 26, 390, 844],
-    ['rhymes', 10, 320, 568],
-    ['teens', 10, 844, 390],
-    ['adding', 10, 320, 568],
+    ['numbers', 21, 320, 568],
+    ['colors', 16, 1440, 900],
+    ['vehicles', 16, 844, 390],
+    ['animals', 24, 390, 844],
+    ['food', 20, 390, 844],
+    ['feelings', 12, 320, 568],
+    ['geometry', 15, 1440, 900],
+    ['positions', 12, 568, 320],
+    ['letters', 52, 390, 844],
+    ['rhymes', 20, 320, 568],
+    ['teens', 20, 568, 320],
+    ['adding', 20, 320, 568],
+    ['weather', 8, 320, 568],
+    ['nature', 10, 390, 844],
+    ['clothes', 10, 844, 390],
+    ['home', 10, 390, 844],
+    ['music', 8, 568, 320],
+    ['body', 8, 1440, 900],
+    ['opposites', 10, 320, 568],
+    ['subtract', 10, 568, 320],
   ]) {
     await p.setViewportSize({ width, height });
     await openLesson(id);
@@ -218,26 +230,34 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
         assert(activities[prefix + label], 'Missing whole prompt for ' + label);
       }
       if (id === 'letters') {
-        const letter = String.fromCharCode(65 + i);
+        const letter = String.fromCharCode(65 + (i % 26));
         assert.equal(label, extra.letters[i]);
         assert.deepEqual((await listen.locator('.picture text').allTextContents()).slice(0, 2), [
           letter,
           letter.toLowerCase(),
         ]);
-        await verifyVoice(letter);
-      } else if (id === 'rhymes') {
-        assert.equal(label, extra.rhymes[i].join(' · '));
-        await verifyVoice(extra.rhymes[i].join(' / '));
-      } else if (id === 'adding') {
-        const [a, b] = extra.adding[i];
-        const sum = a + ' + ' + b;
+        await verifyVoice(i < 26 ? letter : letter + ' / ' + label);
+      } else if (id === 'rhymes' || id === 'opposites') {
+        assert.equal(label, extra[id][i].join(' · '));
+        await verifyVoice(extra[id][i].join(' / '));
+      } else if (id === 'adding' || id === 'subtract') {
+        const [a, b] = extra[id][i];
+        const subtract = id === 'subtract';
+        const total = subtract ? a - b : a + b;
+        const sum = a + (subtract ? ' − ' : ' + ') + b;
         assert.equal(label, sum + ' = ?');
         await verifyVoice(sum);
         await toy.locator('.answer').tap();
-        const revealed = sum + ' = ' + (a + b);
+        const revealed = sum + ' = ' + total;
+        if (subtract) assert.equal(await listen.locator('.picture ellipse').count(), total * 2);
         assert.equal(await word.innerText(), revealed);
         await verifyVoice(revealed);
       } else {
+        if (id === 'numbers') {
+          const n = i === 20 ? 0 : i + 1;
+          assert.equal(await listen.locator('.picture text').textContent(), String(n));
+          assert.equal(await listen.locator('.picture g').count(), n);
+        }
         if (id === 'teens') assert.equal(await listen.locator('.picture ellipse').count(), i + 11);
         await verifyVoice(label);
       }
@@ -254,7 +274,12 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
         if (label === 'Black') assert.equal(original, 'rgb(25, 26, 32)');
         await p.evaluate(() => DoPopTheme.choose('light'));
       }
-      assert(await listen.locator('svg.picture').isVisible());
+      assert(
+        await listen
+          .locator('svg.picture')
+          .evaluate((svg) => svg.childElementCount > 0 && !/undefined|NaN/.test(svg.innerHTML)),
+        label,
+      );
       await p.keyboard.press('ArrowRight');
     }
     assert.equal(visited.size, count);
@@ -329,7 +354,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 137 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 322 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);

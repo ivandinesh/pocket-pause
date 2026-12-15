@@ -1,21 +1,11 @@
 // Original picture-book illustrations. Only fixed vocabulary and drawing constants enter the SVG.
-const paints = {
-  Red: '#e33745',
-  Orange: '#ff8929',
-  Yellow: '#ffdc32',
-  Green: '#30a857',
-  Blue: '#3582eb',
-  Purple: '#8f50d7',
-  Pink: '#ff8dc5',
-  Brown: '#915637',
-  Black: '#191a20',
-  White: '#ffffff',
-};
+const moreCards = __LEARN_CARDS__;
+const paints = moreCards.colors;
 const decks = {
-  numbers: 'One Two Three Four Five Six Seven Eight Nine Ten Zero'.split(' '),
+  numbers: moreCards.numbers,
   colors: Object.keys(paints),
-  animals: 'Cat Dog Rabbit Bear Lion Panda Elephant Pig Fox Koala Tiger Frog'.split(' '),
-  vehicles: 'Car Bus Train Airplane Boat Truck Bicycle Tractor Helicopter Rocket'.split(' '),
+  animals: moreCards.animals,
+  vehicles: moreCards.vehicles,
 };
 const shapesList = ['Circle', 'Triangle', 'Square', 'Star', 'Heart', 'Diamond'];
 const cocoa = '#422f43',
@@ -300,7 +290,8 @@ function crayons(word) {
   );
 }
 function numeral(n) {
-  const digit = `<text x="100" y="106" text-anchor="middle" fill="#435499" font-size="124" font-family="system-ui,sans-serif" font-weight="800">${n}</text>`;
+  const compact = n > 10;
+  const digit = `<text x="100" y="${compact ? 70 : 106}" text-anchor="middle" fill="#435499" font-size="${compact ? 84 : 124}" font-family="system-ui,sans-serif" font-weight="800">${n}</text>`;
   const apple =
     path('M100 66Q104 28 142 30Q138 64 100 66', '#44986d') +
     stroke('M100 70L93 44', cocoa, 10) +
@@ -313,18 +304,18 @@ function numeral(n) {
       const count = Math.min(n - row * 5, 5);
       return group(
         100 + ((i % 5) - (count - 1) / 2) * 38,
-        n > 5 ? 125 + row * 35 : 142,
-        n > 5 ? 0.26 : 0.3,
+        compact ? 88 + row * 25 : n > 5 ? 125 + row * 35 : 142,
+        compact ? 0.19 : n > 5 ? 0.26 : 0.3,
         apple,
       );
     }).join('')
   );
 }
 function picture(word) {
-  if (decks.animals.includes(word)) return animal(word);
-  if (decks.vehicles.includes(word)) return vehicle(word);
+  if (decks.animals.includes(word)) return extrasArt(word) || worldArt(word) || animal(word);
+  if (decks.vehicles.includes(word)) return extrasArt(word) || worldArt(word) || vehicle(word);
   if (decks.colors.includes(word)) return crayons(word);
-  if (decks.numbers.includes(word)) return numeral((decks.numbers.indexOf(word) + 1) % 11);
+  if (decks.numbers.includes(word)) return numeral(word === 'Zero' ? 0 : decks.numbers.indexOf(word) + 1);
   if (word === 'Carrot')
     return group(
       100,
@@ -360,6 +351,14 @@ export function lessonIcon(id) {
     rhymes: () => rhymeArt(moreCards.rhymes[0]),
     teens: () => artText(100, 126, 104, '12'),
     adding: () => artText(100, 115, 67, '2+1') + glint(154, 42, 0.84),
+    weather: () => worldArt('Rainbow'),
+    nature: () => worldArt('Flower'),
+    clothes: () => worldArt('Shirt'),
+    home: () => worldArt('House'),
+    music: () => worldArt('Drum'),
+    body: () => worldArt('Hand'),
+    opposites: () => oppositeArt(['Day', 'Night']),
+    subtract: () => artText(100, 115, 67, '5−2') + glint(154, 42, 0.84),
     match: () => group(70, 78, 0.75, picture('Circle')) + group(130, 113, 0.75, picture('Star'), 11),
     snacks: () => group(90, 81, 0.91, picture('Rabbit')) + group(145, 121, 0.54, picture('Carrot')),
     sizes: () => group(75, 84, 0.87, animal('Bear')) + group(141, 110, 0.53, animal('Bear')),

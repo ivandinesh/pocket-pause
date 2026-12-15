@@ -1,5 +1,3 @@
-// Fixed vocabulary shared by the voice generator and the illustrated decks.
-const moreCards = __LEARN_CARDS__;
 const leafGreen = '#4ba874',
   sunny = '#ffbf4a',
   fruitRed = '#ec615e',
@@ -176,6 +174,28 @@ function feelingArt(word) {
       extras =
         group(22, 39, 0.2, shape('Star', fruitRed), -12) + group(175, 46, 0.2, shape('Star', fruitRed), 15);
       break;
+    case 'Sleepy':
+      eyes = mirror(stroke('M55 92q15 9 29 0', cocoa, 5));
+      mouth = oval(100, 124, 10, 12, cocoa);
+      extras = artText(148, 52, 21, 'Z') + artText(169, 30, 30, 'Z');
+      break;
+    case 'Silly':
+      eyes = stroke('M55 90q14-17 28 0', cocoa, 6) + oval(128, 87, 9, 13, cocoa);
+      extras = path('M96 124Q120 158 122 113', '#eb637f') + stroke('M108 122l3 7', '#bd4569', 3);
+      break;
+    case 'Confused':
+      brows = stroke('M57 69q13-20 27-6M119 69l22-4', cocoa, 5);
+      mouth = stroke('M82 130q11-14 35-8', cocoa, 6);
+      extras = artText(164, 55, 49, '?');
+      break;
+    case 'Proud':
+      eyes = mirror(stroke('M56 89q14-12 28 0', cocoa, 5));
+      mouth = stroke('M80 109q20 23 40 0', cocoa, 6);
+      extras =
+        path('M83 146l-5 29 21-12 20 12-4-29', '#5a8cdf') +
+        oval(99, 144, 17, 17, '#eaa239') +
+        group(99, 144, 0.16, shape('Star', ivory));
+      break;
     case 'Worried':
       brows = mirror(stroke('M58 69L82 57', cocoa, 5));
       mouth = stroke('M78 125q6-10 12-4t11 0t11 0t10 0', cocoa, 5);
@@ -214,6 +234,21 @@ function placeArt(word) {
       return mirror(group(35, 128, 0.49, crate)) + rabbit(100, 119, 0.44);
     case 'Behind':
       return rabbit(130, 94, 0.8) + group(85, 112, 1.06, crate);
+    case 'Left':
+    case 'Right': {
+      const left = word === 'Left';
+      return (
+        group(left ? 147 : 53, 116, 0.71, crate) +
+        rabbit(left ? 49 : 151, 115, 0.56) +
+        group(100, 35, 0.76, stroke('M48 90h104m-26-26 26 26-26 26', navy, 10), left ? 180 : 0)
+      );
+    }
+    case 'Near':
+      return group(68, 111, 0.68, crate) + rabbit(147, 109, 0.52);
+    case 'Far':
+      return (
+        group(45, 126, 0.64, crate) + rabbit(165, 49, 0.31) + stroke('M93 112l8-6m9-7 8-6m9-7 8-6', navy, 4)
+      );
     case 'In front of':
       return group(92, 75, 1.22, crate) + rabbit(115, 119, 0.58);
   }
@@ -414,7 +449,7 @@ function extrasArt(word) {
 }
 
 function wordArt(word) {
-  return foodArt(word) || extrasArt(word) || picture(word);
+  return foodArt(word) || extrasArt(word) || worldArt(word) || picture(word);
 }
 function geometryArt(word) {
   switch (word) {
@@ -422,6 +457,16 @@ function geometryArt(word) {
       return box(17, 44, 166, 92, 4, '#5297dc');
     case 'Oval':
       return oval(100, 90, 81, 50, '#ea855b');
+    case 'Octagon':
+      return path('M70 18H130L172 60V120L130 162H70L28 120V60Z', fruitRed);
+    case 'Crescent':
+      return path('M127 16A76 76 0 1 0 166 130A68 68 0 0 1 127 16Z', sunny);
+    case 'Semicircle':
+      return path('M19 128A81 81 0 0 1 181 128Z', ocean);
+    case 'Trapezoid':
+      return path('M61 38H139L186 142H14Z', '#ac77ce');
+    case 'Kite':
+      return path('M100 8L162 60L100 172L38 60Z', '#fa927b');
     case 'Pentagon':
       return path('M100 13L175 68L146 156H54L25 68Z', '#58b99c');
     case 'Hexagon':
@@ -431,6 +476,16 @@ function geometryArt(word) {
   }
 }
 function counters(n) {
+  if (n > 20) {
+    let art = artText(100, 50, 62, n);
+    for (let i = 0; i < 30; i++) {
+      const x = 52 + (i % 5) * 24,
+        y = 66 + Math.floor(i / 5) * 18 + Math.floor(i / 10) * 5;
+      art += box(x - 11, y - 8, 22, 16, 3, '#ffffffcd');
+      if (i < n) art += oval(x, y, 7, 7, ['#6482d8', '#da6273', '#36a57c'][Math.floor(i / 10)]);
+    }
+    return art;
+  }
   let s = artText(100, 63, 76, n);
   for (let i = 0; i < 20; i++) {
     const x = 44 + (i % 5) * 28,
@@ -463,7 +518,7 @@ function sumArt([a, b], revealed) {
   return pile(a, 43, '#5d85d5') + pile(b, 157, '#ed7974') + (revealed ? '' : artText(100, 99, 29, '+'));
 }
 function letterArt(i) {
-  const upper = String.fromCharCode(65 + i);
+  const upper = String.fromCharCode(65 + (i % 26));
   const gap = 'MW'.includes(upper) ? 43 : 36;
   return (
     artText(100 - gap, 64, 71, upper) +
@@ -478,7 +533,13 @@ function extraCard(id, i, revealed = false) {
   const value = moreCards[id][i];
   switch (id) {
     case 'food':
-      return { art: foodArt(value), label: value };
+    case 'weather':
+    case 'nature':
+    case 'clothes':
+    case 'home':
+    case 'music':
+    case 'body':
+      return { art: wordArt(value), label: value };
     case 'feelings':
       return { art: feelingArt(value), label: value };
     case 'geometry':
@@ -488,28 +549,32 @@ function extraCard(id, i, revealed = false) {
     case 'teens':
       return { art: counters(i + 11), label: value };
     case 'letters': {
-      const letter = String.fromCharCode(65 + i);
+      const letter = String.fromCharCode(65 + (i % 26));
       return {
         art: letterArt(i),
         label: value,
-        key: letter,
+        key: i < 26 ? letter : letter + ' / ' + value,
         spoken: letter + (letter === 'X' ? ' is in ' : ' is for ') + value.toLowerCase(),
       };
     }
+    case 'opposites':
     case 'rhymes':
       return {
-        art: rhymeArt(value),
+        art: id === 'rhymes' ? rhymeArt(value) : oppositeArt(value),
         label: value.join(' · '),
         key: value.join(' / '),
-        spoken: value.join(' rhymes with '),
+        spoken: value.join(id === 'rhymes' ? ' rhymes with ' : ' and '),
       };
+    case 'subtract':
     case 'adding': {
       const [a, b] = value;
-      const sum = a + ' + ' + b;
+      const minus = id === 'subtract';
+      const sum = a + (minus ? ' − ' : ' + ') + b;
+      const total = minus ? a - b : a + b;
       return {
-        art: sumArt(value, revealed),
-        label: sum + ' = ' + (revealed ? a + b : '?'),
-        key: revealed ? sum + ' = ' + (a + b) : sum,
+        art: minus ? subtractArt(value, revealed) : sumArt(value, revealed),
+        label: sum + ' = ' + (revealed ? total : '?'),
+        key: revealed ? sum + ' = ' + total : sum,
       };
     }
   }

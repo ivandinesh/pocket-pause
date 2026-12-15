@@ -1,4 +1,4 @@
-// Only decode the pack being used. The offline worker caches all four MP3s.
+// Only decode the pack being used. The offline worker caches the MP3s.
 const speechPacks = __SPEECH_PACKS__;
 let activeVoice;
 function loadVoice(ctx, url) {
@@ -27,8 +27,16 @@ export const cards = [
   ['positions', 'Where?', '#83c8ad', 'Put a toy in the same place.'],
   ['letters', 'Alphabet', '#d49acc', 'Spot this letter in a book.'],
   ['rhymes', 'Rhymes', '#efb15d', 'Say both words together.'],
-  ['teens', '11 to 20', '#94b6ed', 'Ten and how many more?'],
+  ['teens', '11 to 30', '#94b6ed', 'Count in groups of ten.'],
   ['adding', 'Adding', '#73bfaf', 'Count both groups together.'],
+  ['weather', 'Weather', '#87c9eb', 'What is it like outside?'],
+  ['nature', 'Nature', '#8bce8d', 'Where could you see this?'],
+  ['clothes', 'Clothes', '#da93b0', 'Where do you wear this?'],
+  ['home', 'At home', '#ecaa63', 'Can you find one at home?'],
+  ['music', 'Music', '#d796bc', 'Pretend to play it.'],
+  ['body', 'My body', '#89bcdd', 'Point to yours.'],
+  ['opposites', 'Opposites', '#98b0e1', 'Can you act out both?'],
+  ['subtract', 'Subtract', '#97c6ae', 'Count the dots left over.'],
 ].map(([id, name, tint, hint]) => ({ id, name, tint, hint, lesson: true }));
 export const littleGames = [
   ['match', 'Shape Match', '#a69feb', 'Tap the matching shape.'],
@@ -68,7 +76,7 @@ export function startLearning(root, id, getAudio, hear) {
           ? `<div class="turn">
         <button type="button" aria-label="Previous card">${chevron}</button>
         <span aria-live="polite"></span>
-        ${id === 'adding' ? '<button type="button" class="answer">Show answer</button>' : ''}
+        ${id === 'adding' || id === 'subtract' ? '<button type="button" class="answer">Show answer</button>' : ''}
         <button type="button" aria-label="Next card">${chevron}</button></div>`
           : '<div class="choices"></div>'
       }
@@ -135,11 +143,12 @@ export function startLearning(root, id, getAudio, hear) {
       art,
       key = label,
       spoken = label,
-    } = moreCards[id] ? extraCard(id, index, revealed) : { label: deck[index], art: picture(deck[index]) };
+    } = decks[id] ? { label: deck[index], art: picture(deck[index]) } : extraCard(id, index, revealed);
     prompt = key;
+    stage.classList.toggle('long-label', label.length > 10);
     listen.setAttribute('aria-label', 'Hear ' + spoken);
     const scene =
-      id === 'numbers' || moreCards[id]
+      id === 'numbers' || !decks[id]
         ? ''
         : oval(100, 158, 66, 8, '#56527617') + glint(17, 47, 0.65) + glint(181, 122, 0.8);
     listen.innerHTML =
@@ -242,7 +251,7 @@ export function startLearning(root, id, getAudio, hear) {
       const find = pool === decks.colors || pool === decks.numbers ? 'Find' : 'Find the';
       prompt = find + ' ' + correct;
       label = find + ' ' + correct.toLowerCase();
-      const draw = pool === moreCards.geometry ? geometryArt : pool === moreCards.food ? foodArt : picture;
+      const draw = pool === moreCards.geometry ? geometryArt : pool === moreCards.food ? wordArt : picture;
       cue = id === 'match' ? shape(correct, '#45567a') : draw(correct);
       const others = mix(pool.filter((w) => w !== correct)).slice(0, index < 2 ? 1 : 2);
       for (const word of mix([correct, ...others])) addChoice(word, draw(word));
