@@ -16,7 +16,7 @@
 
     const loaded = globalThis.DOPopTelemetry?.load?.('dotBrigade');
     pending = import('__DOT_BRIGADE_MODULE__').then(({mountDotBrigade}) => {
-      mountDotBrigade(page);
+      mountDotBrigade(page, {enabled: () => sound, toggle: () => $('soundButton').click(), beep});
       mounted = true;
       loaded?.('ready');
     }).catch(() => {

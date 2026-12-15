@@ -1,82 +1,227 @@
-// Append new levels so numbers already stored in campaign saves stay stable.
-const brigadeFormations = {
-  patrol: [[180], [148], [212], [155], [205], [180]],
-  wedge: [[146, 180, 214]],
-  armor: [[180], [148], [146, 214], [155], [205], [146, 214]],
-  sweep: [[145, 177], [159, 191], [180, 214], [166, 198]],
-  split: [[143, 217], [163, 197], [180]],
-  echo: [[180, 180], [148, 148], [212, 212]],
-  switchback: [[145], [215, 194], [145, 165], [211]],
-};
-
-function brigadeWave(end, formation, interval, speed, hp = 1, weave = 0) {
-  return {end, formation, interval, speed, hp, weave};
-}
-
-function brigadeBoss(hp, interval, pattern = 'aimed', swing = 18) {
-  return {hp, interval, pattern, swing};
-}
-
-function brigadeLevel(name, hint, time, waves, boss, options = {}) {
+// The index of each route is part of the v1 campaign save. Pairs are left/right.
+// A negative gate gains a recruit per hit, up to its charge limit.
+function route(name, hint, gates, tempo, formation, health, goal, interval, swing) {
+  const bossAt = 2.2 + (gates.length - 1) * tempo + 3;
   return {
-    name, hint, time, waves, boss,
-    shields: 3, dropSpeed: 118, doors: [[4, 9], [5, 11]],
-    ...options,
+    name,
+    hint,
+    gates,
+    tempo,
+    formation,
+    goal,
+    bossAt,
+    time: Math.ceil(bossAt) + 15,
+    boss: { health, interval, swing },
   };
 }
 
 const BRIGADE_LEVELS = [
-  brigadeLevel('First Contact', 'Shoot the side doors and catch the drops.', 60, [
-    brigadeWave(13, 'patrol', 1.38, 56),
-    brigadeWave(28, 'wedge', 2.15, 57, 1, 8),
-    brigadeWave(44, 'armor', 1.55, 53, 4),
-  ], brigadeBoss(48, 2.35)),
-  brigadeLevel('Crosswind', 'Watch for pairs weaving across the middle.', 38, [
-    brigadeWave(11, 'sweep', 1.72, 49, 1, 11),
-    brigadeWave(22, 'split', 1.58, 55, 1, 15),
-  ], brigadeBoss(44, 2.6, 'fan')),
-  brigadeLevel('Quick Drop', 'The supplies fall faster. Move under the landing ring early.', 38, [
-    brigadeWave(9, 'patrol', 1.2, 55),
-    brigadeWave(21, 'echo', 1.55, 54),
-  ], brigadeBoss(47, 2.35), {dropSpeed: 166, doors: [[5, 9], [6, 10]]}),
-  brigadeLevel('Hard Shell', 'Armored drones take several shots. Recruits help.', 42, [
-    brigadeWave(10, 'split', 1.72, 51),
-    brigadeWave(24, 'armor', 1.67, 54, 3),
-  ], brigadeBoss(56, 2.3), {doors: [[5, 10], [6, 11]]}),
-  brigadeLevel('Switchback', 'The swarm changes sides. Spread shots cover those gaps.', 42, [
-    brigadeWave(10, 'switchback', 1.25, 52),
-    brigadeWave(24, 'sweep', 1.45, 58, 1, 12),
-  ], brigadeBoss(56, 2.25, 'mixed'), {doors: [[7, 11], [4, 10]]}),
-  brigadeLevel('Double File', 'A second drone follows right behind the first.', 46, [
-    brigadeWave(9, 'echo', 1.5, 50),
-    brigadeWave(20, 'echo', 1.57, 56, 2),
-    brigadeWave(30, 'split', 1.22, 62),
-  ], brigadeBoss(62, 2.25, 'fan'), {doors: [[5, 10], [6, 12]]}),
-  brigadeLevel('Shield Check', 'You start with two shields. A caught drop repairs one.', 43, [
-    brigadeWave(10, 'patrol', 1.19, 57),
-    brigadeWave(26, 'wedge', 2.05, 58, 2, 8),
-  ], brigadeBoss(62, 2.15), {shields: 2}),
-  brigadeLevel('Fast Hands', 'A quick drop and tougher doors leave less room to wait.', 44, [
-    brigadeWave(11, 'sweep', 1.42, 51, 1, 14),
-    brigadeWave(26, 'echo', 1.52, 62, 2),
-  ], brigadeBoss(66, 2.02, 'mixed'), {dropSpeed: 158, doors: [[8, 13], [8, 14]]}),
-  brigadeLevel('Pulse Watch', 'The boss alternates aimed shots and a fan. Watch the gaps.', 48, [
-    brigadeWave(12, 'split', 1.42, 52),
-    brigadeWave(28, 'armor', 1.48, 58, 4),
-  ], brigadeBoss(78, 1.75, 'mixed'), {doors: [[6, 12], [6, 13]]}),
-  brigadeLevel('Side Rush', 'Small groups take quick turns down the middle.', 48, [
-    brigadeWave(8, 'switchback', 1.11, 49),
-    brigadeWave(19, 'echo', 1.4, 57, 2),
-    brigadeWave(30, 'switchback', 1.25, 65, 2),
-  ], brigadeBoss(75, 1.96, 'fan'), {dropSpeed: 142, doors: [[6, 12], [7, 13]]}),
-  brigadeLevel('Long Hold', 'Prepare for three quick waves and a boss with extra armor.', 52, [
-    brigadeWave(10, 'sweep', 1.45, 54, 1, 13),
-    brigadeWave(21, 'echo', 1.48, 61, 2),
-    brigadeWave(33, 'armor', 1.44, 63, 4),
-  ], brigadeBoss(88, 1.8, 'fan'), {doors: [[6, 13], [7, 14]]}),
-  brigadeLevel('Final Relay', 'Link the supply lanes before the last swarm builds up.', 55, [
-    brigadeWave(10, 'echo', 1.4, 52),
-    brigadeWave(23, 'switchback', 1.28, 60, 2),
-    brigadeWave(35, 'wedge', 2.12, 62, 4, 8),
-  ], brigadeBoss(96, 1.55, 'mixed'), {dropSpeed: 152, doors: [[7, 13], [7, 14]]}),
+  route(
+    'First Contact',
+    'Drag to steer. Pick a gate and dodge red lanes.',
+    [
+      [5, '×2'],
+      [3, '×2'],
+      ['Boost', 4],
+      ['×2', 6],
+    ],
+    4.9,
+    'LRCL',
+    225,
+    18,
+    3.1,
+    24,
+  ),
+  route(
+    'Crosswind',
+    'The swarm drifts. Steer into a gap.',
+    [
+      ['×2', 6],
+      [4, 'Boost'],
+      ['×2', 5],
+      [6, '×2'],
+    ],
+    4.7,
+    'RCLR',
+    355,
+    22,
+    2.9,
+    36,
+  ),
+  route(
+    'Quick Drop',
+    'Shoot red gates to turn losses into recruits.',
+    [
+      [5, '×2'],
+      [-4, 3],
+      [4, '×2'],
+      ['Boost', 6],
+      ['×2', 5],
+    ],
+    4.5,
+    'LCRLR',
+    460,
+    26,
+    2.8,
+    44,
+  ),
+  route(
+    'Hard Shell',
+    'Purple guards take three hits. Boost fires faster.',
+    [
+      [3, 6],
+      ['Boost', 4],
+      [4, -7],
+      [5, '×2'],
+      ['×2', 5],
+    ],
+    4.45,
+    'RLCLR',
+    525,
+    30,
+    2.7,
+    48,
+  ),
+  route(
+    'Switchback',
+    'Change sides as the gates approach.',
+    [
+      [6, 3],
+      [3, -6],
+      ['×2', 4],
+      [6, 'Boost'],
+      [4, '×2'],
+    ],
+    4.25,
+    'LRLRL',
+    575,
+    32,
+    2.6,
+    56,
+  ),
+  route(
+    'Double File',
+    'Two columns rush together. Find the gap.',
+    [
+      [4, 7],
+      ['×2', 5],
+      [-11, 3],
+      [6, 'Boost'],
+      ['×2', 6],
+    ],
+    4.2,
+    'RDSDL',
+    570,
+    34,
+    2.5,
+    58,
+  ),
+  route(
+    'Shield Check',
+    'Keep your leader out of the marked lanes.',
+    [
+      [6, 3],
+      ['Boost', 5],
+      [3, -7],
+      ['×2', 6],
+      [5, '×2'],
+    ],
+    4.15,
+    'CSLDR',
+    610,
+    36,
+    2.4,
+    65,
+  ),
+  route(
+    'Fast Hands',
+    'Charge a gate early, then slip past the swarm.',
+    [
+      [3, 7],
+      [-6, 4],
+      [4, '×2'],
+      ['Boost', 5],
+      [3, -13],
+      ['×2', 5],
+    ],
+    4,
+    'RDLCRD',
+    705,
+    40,
+    2.3,
+    70,
+  ),
+  route(
+    'Pulse Watch',
+    'Watch for two red lanes at once.',
+    [
+      [7, 3],
+      [3, -8],
+      ['×2', 5],
+      [6, 'Boost'],
+      [-14, 4],
+      [4, '×2'],
+    ],
+    3.95,
+    'LSRDSC',
+    760,
+    40,
+    2.22,
+    72,
+  ),
+  route(
+    'Side Rush',
+    'Wide packs leave just one lane open.',
+    [
+      [4, 6],
+      ['×2', 4],
+      [3, -12],
+      ['Boost', 6],
+      ['×2', 6],
+      [-16, 5],
+    ],
+    3.9,
+    'RSLDSR',
+    655,
+    40,
+    2.15,
+    76,
+  ),
+  route(
+    'Long Hold',
+    'Save the multiplier for a big squad.',
+    [
+      [6, 3],
+      [3, -7],
+      [5, 'Boost'],
+      [-11, 3],
+      [4, '×2'],
+      ['×2', 5],
+    ],
+    3.85,
+    'LDRSDC',
+    700,
+    42,
+    2.1,
+    80,
+  ),
+  route(
+    'Final Relay',
+    'Build up early. Break away when the lanes glow.',
+    [
+      [3, 7],
+      [-8, 4],
+      [4, '×2'],
+      ['Boost', 5],
+      [4, -16],
+      ['×2', 6],
+      [5, -18],
+    ],
+    3.75,
+    'RDSLDSR',
+    735,
+    44,
+    2.05,
+    83,
+  ),
 ];

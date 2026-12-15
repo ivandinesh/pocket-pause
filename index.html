@@ -493,7 +493,16 @@ let currentPage='home',sound=storage.get('sound','false')==='true',audio;
 const toast=msg=>{const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),1600)};
 function beep(freq=520,dur=.05){if(!sound)return;try{audio??=new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=freq;g.gain.value=.025;o.connect(g);g.connect(audio.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+dur);o.stop(audio.currentTime+dur)}catch{}}
 function syncSoundButtons(){$('soundButton').textContent=sound?'♫':'♪';const sb=$('snakeSoundButton');if(sb)sb.textContent=sound?'♫':'♪';const wb=$('wordSoundButton');if(wb)wb.textContent=sound?'♫':'♪'}
-syncSoundButtons();$('soundButton').addEventListener('click',()=>{sound=!sound;storage.set('sound',sound);syncSoundButtons();beep()});$('snakeSoundButton').addEventListener('click',()=>{sound=!sound;storage.set('sound',sound);syncSoundButtons();beep()});$('wordSoundButton').addEventListener('click',()=>{sound=!sound;storage.set('sound',sound);syncSoundButtons();beep()});
+function toggleSound(playTone=true){
+  sound=!sound;
+  storage.set('sound',sound);
+  syncSoundButtons();
+  if(playTone)beep();
+}
+syncSoundButtons();
+for(const id of ['soundButton','snakeSoundButton','wordSoundButton']){
+  $(id).addEventListener('click',()=>toggleSound());
+}
 
 function showPage(name){currentPage=name;document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===name+'Page'));$('pointsChip').hidden=name!=='words';if(name==='words')renderWords();if(name==='sudoku')renderSudoku();if(name==='snake')resizeSnake();if(name==='tetris')resizeTetris();window.scrollTo(0,0)}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.open)));

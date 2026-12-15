@@ -444,6 +444,40 @@ These additions brought the catalogue to 40 games. The [implementation and valid
 
 Ant Tap is a 30-second, full-viewport game. Tap or click the moving ants to score, or use Enter or Space on a focused ant. The round pauses when you leave the game or hide the tab. Reduced-motion mode keeps ants still until tapped. Ant Tap is included in the offline release.
 
+## Playground
+
+The Puzzles and Playground switch keeps the original game order and opens a second home at `/#playground`. A toy can be bookmarked directly, for example `/#playground/shapes`. Back or Escape returns to the toy shelf.
+
+Learning cards include 322 illustrated cards in 20 decks. Tap a picture to hear it in English, then swipe, use the arrows or press Left and Right. Each deck offers a short idea for playing together. Choose a starting point by interest and readiness.
+
+- For toddlers, try naming Food, Animals, Vehicles and Colors together. Copy a face from Feelings or count the apples in Numbers (0–20).
+- With preschoolers, look for Shapes around the room or copy the rabbit in Where? using a toy and a box.
+- For early readers, Alphabet gives each uppercase and lowercase pair two picture words in two A–Z rounds. Rhymes invites children to listen for matching endings.
+- In 11 to 30, count full groups of ten and the extra dots. In Adding and Subtract, try counting the dots before choosing Show answer to see and hear the result.
+- Explore Weather and Nature on a walk. Find objects from At home and Clothes, point to parts of My body or pretend to play the instruments in Music. Compare each pair in Opposites.
+
+Other Playground activities include the following.
+
+- Shape Match pairs a silhouette with its shape. Feed Bunny counts up to five carrots. Big & Small compares two sizes of the same animal. Find It cycles through Animals, Vehicles, Colors, Numbers, Food and Shapes. Prompts can be replayed and an incorrect tap allows another try.
+- Balloon Pop, Bubble Wrap and Peekaboo respond to taps. Fish Pond follows the food you drop and Bouncy Balls responds to throws.
+- Sound Shapes pairs random shapes and notes on touch. Letter keys repeat a particular sound. Xylophone accepts swipes or number keys 1–8.
+- Rainbow Ink and Kaleidoscope support multiple simultaneous fingers. Grow flowers in Tiny Garden, light up Fireworks or draw constellations in Star Trails.
+
+The activities have no timers or scores. Drawings last for the current session. Sound uses DoPop's opt-in control. Tapping the large speaker or picture also turns on sound for the learning activities. The toys use locally synthesized Web Audio. All artwork is drawn locally. The verified offline package includes the module, which the app loads when Playground opens. Run `node scripts/test_playground_browser.cjs` against the built local preview to check first use offline, navigation, touch input and sound.
+
+The offline release caches nine English MP3s. Web Audio plays a complete prompt for each card or game instruction, with a brief fade if the child changes cards mid-word. Sound needs no microphone, installed voice or speech service. Only the audio files and timing indexes ship to browsers.
+
+To regenerate the speech, use Python 3.12 in a separate environment with `kokoro-onnx==0.4.9` and FFmpeg with libmp3lame. Place `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the [v1.0 model release](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) in a directory outside the repository. Run `python3 scripts/make_playground_voice.py /path/to/models` from the repository root. The script verifies both checksums before generating the prompts with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) and the American English `af_heart` voice. For a partial rebuild, append `--packs` followed by the pack names without extensions, for example `--packs pairs-en math-en`. Commit changed MP3s with their matching JSON indexes. Ordinary site builds need none of the speech tools.
+
+Activity design draws on everyday play described by UNICEF in [How to introduce maths to your toddler](https://www.unicef.org/parenting/child-development/how-introduce-maths-your-toddler). The card prompts also draw on [ASHA's language activities](https://www.asha.org/siteassets/public/communication-milestones-2-to-3-years.pdf), the [Institute of Education Sciences reading guide](https://ies.ed.gov/ncee/wwc/PracticeGuide/21) and the [Development Matters guidance on early maths](https://www.gov.uk/government/publications/development-matters--2/development-matters). The games, illustrations and prompts are independently written. No branding, graphics or game content from other children's apps are used.
+
+## Dot Brigade
+
+Open `/?game=dotBrigade`. Steer the captain across the bridge, build a squad of up to 60 runners, charge red gates and dodge the boss's marked lanes. Each of the 12 routes has three stars available for a win, reaching the squad goal and taking no damage. The campaign keeps the original level order, unlocks and best scores. Sound follows the existing preference.
+
+Run `node scripts/test_dot_brigade.cjs` to check a three-star path on each route with decisions every 300 ms and losses when holding a single lane. The browser test in `scripts/test_dot_brigade_browser.cjs` uses the built preview for keyboard and touch input, level progression, save compatibility and offline play.
+
+
 ### Loading reliability and performance signals
 
 Ant Tap now marks its accepted Play/Resume action and Dot Brigade its accepted movement as gameplay; the shared adapter reports only the first start per visit. Opening a card alone is not a start.

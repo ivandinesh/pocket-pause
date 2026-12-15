@@ -1,0 +1,22 @@
+{
+  "food": ["Apple", "Banana", "Pear", "Strawberry", "Grapes", "Watermelon", "Carrot", "Tomato", "Broccoli", "Corn", "Bread", "Egg", "Cheese", "Pizza", "Lemon", "Cherry", "Mushroom", "Peas", "Fig", "Bun"],
+  "feelings": ["Happy", "Sad", "Angry", "Scared", "Surprised", "Calm", "Excited", "Worried", "Sleepy", "Silly", "Confused", "Proud"],
+  "geometry": ["Circle", "Square", "Triangle", "Rectangle", "Oval", "Star", "Heart", "Diamond", "Pentagon", "Hexagon", "Octagon", "Crescent", "Semicircle", "Trapezoid", "Kite"],
+  "positions": ["In", "On", "Under", "Above", "Beside", "Between", "Behind", "In front of", "Left", "Right", "Near", "Far"],
+  "letters": ["Apple", "Ball", "Cat", "Dog", "Elephant", "Frog", "Grapes", "Hat", "Igloo", "Jellyfish", "Kite", "Lion", "Moon", "Nest", "Owl", "Pig", "Queen", "Rabbit", "Sun", "Train", "Umbrella", "Van", "Whale", "Fox", "Yo-yo", "Zebra", "Ambulance", "Bee", "Car", "Drum", "Egg", "Flower", "Goat", "Heart", "Ice", "Jacket", "Key", "Leaf", "Mouse", "Nose", "Octopus", "Pear", "Quilt", "Rain", "Sock", "Tree", "Ukulele", "Violin", "Window", "Box", "Yarn", "Zipper"],
+  "rhymes": [["Cat", "Hat"], ["Bee", "Tree"], ["Moon", "Spoon"], ["Fox", "Box"], ["Star", "Car"], ["Train", "Rain"], ["Pig", "Fig"], ["Boat", "Goat"], ["Bear", "Pear"], ["Sun", "Bun"], ["Mouse", "House"], ["Sock", "Clock"], ["Goat", "Coat"], ["Key", "Bee"], ["Hat", "Bat"], ["Fox", "Socks"], ["Whale", "Snail"], ["Boat", "Coat"], ["Cake", "Snake"], ["Duck", "Truck"]],
+  "teens": ["Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Twenty-one", "Twenty-two", "Twenty-three", "Twenty-four", "Twenty-five", "Twenty-six", "Twenty-seven", "Twenty-eight", "Twenty-nine", "Thirty"],
+  "adding": [[1, 1], [2, 1], [2, 2], [3, 2], [4, 1], [3, 3], [5, 2], [4, 4], [5, 4], [5, 5], [1, 2], [3, 1], [2, 3], [4, 2], [3, 4], [5, 3], [4, 5], [2, 4], [3, 5], [5, 1]],
+  "numbers": ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty", "Zero"],
+  "colors": {"Red": "#e33745", "Orange": "#ff8929", "Yellow": "#ffdc32", "Green": "#30a857", "Blue": "#3582eb", "Purple": "#8f50d7", "Pink": "#ff8dc5", "Brown": "#915637", "Black": "#191a20", "White": "#ffffff", "Gray": "#858997", "Teal": "#008b87", "Gold": "#e6ac2a", "Coral": "#ff7064", "Lavender": "#b99be7", "Navy": "#233c78"},
+  "animals": ["Cat", "Dog", "Rabbit", "Bear", "Lion", "Panda", "Elephant", "Pig", "Fox", "Koala", "Tiger", "Frog", "Owl", "Whale", "Goat", "Jellyfish", "Bee", "Zebra", "Mouse", "Cow", "Sheep", "Penguin", "Octopus", "Duck"],
+  "vehicles": ["Car", "Bus", "Train", "Airplane", "Boat", "Truck", "Bicycle", "Tractor", "Helicopter", "Rocket", "Van", "Taxi", "Scooter", "Ambulance", "Canoe", "Submarine"],
+  "weather": ["Sunny", "Cloudy", "Rainy", "Windy", "Snowy", "Stormy", "Foggy", "Rainbow"],
+  "nature": ["Sun", "Moon", "Tree", "Leaf", "Flower", "Mountain", "River", "Mushroom", "Snail", "Butterfly"],
+  "clothes": ["Hat", "Sock", "Shirt", "Pants", "Jacket", "Shoe", "Scarf", "Mitten", "Coat", "Zipper"],
+  "home": ["House", "Bed", "Chair", "Table", "Clock", "Lamp", "Window", "Key", "Spoon", "Quilt"],
+  "music": ["Drum", "Piano", "Guitar", "Violin", "Trumpet", "Bell", "Maracas", "Ukulele"],
+  "body": ["Eye", "Ear", "Nose", "Mouth", "Hand", "Foot", "Teeth", "Tongue"],
+  "opposites": [["Big", "Small"], ["Tall", "Short"], ["Hot", "Cold"], ["Day", "Night"], ["Open", "Closed"], ["Full", "Empty"], ["Up", "Down"], ["Fast", "Slow"], ["Long", "Short"], ["Happy", "Sad"]],
+  "subtract": [[2, 1], [3, 1], [3, 2], [4, 2], [5, 1], [5, 3], [6, 2], [7, 4], [8, 3], [10, 5]]
+}

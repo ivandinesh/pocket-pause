@@ -5,47 +5,73 @@ index = Path('index.html')
 html = index.read_text()
 card = '''<button class="game-card" id="dotBrigadeCard" type="button">
   <span class="mini-art brigade-art" aria-hidden="true">
-    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.3">
-      <circle cx="24" cy="13" r="4" fill="#bdcff4"/>
-      <circle cx="12" cy="23" r="3.5" fill="#c9e6dc"/>
-      <circle cx="36" cy="23" r="3.5" fill="#c9e6dc"/>
-      <path d="M18 34v-7a6 6 0 0 1 12 0v7M7 37v-4a5 5 0 0 1 7-4.6M41 37v-4a5 5 0 0 0-7-4.6"
-        stroke-linecap="round"/>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M7 56 18 7h28l11 49Z" fill="#b3cef0"/>
+      <path d="m6 56 12-49m40 49L46 7" stroke="#698ac6" stroke-width="3"/>
+      <rect x="14" y="12" width="36" height="17" rx="4" fill="#13b594"/>
+      <path d="M23 20h9m-4.5-4.5v9M42 16h-6v4h4a2.3 2.3 0 0 1 0 5h-5" fill="none" stroke="white" stroke-width="2.4"/>
+      <g fill="#3674ef" stroke="#244eb0" stroke-width="1.5">
+        <circle cx="19" cy="47" r="7"/><circle cx="45" cy="47" r="7"/>
+        <circle cx="32" cy="42" r="9"/>
+      </g>
+      <rect x="25" y="39" width="14" height="6" rx="3" fill="#193675"/>
+      <path d="M28 42h3m2 0h3" stroke="#79f5ff" stroke-width="2"/>
     </svg>
   </span>
-  <span class="card-copy"><b>Dot Brigade</b><small>Clear 12 levels of doors and swarms</small></span>
+  <span class="card-copy"><b>Dot Brigade</b><small>Run the bridge and grow your squad</small></span>
   <span class="arrow">→</span>
 </button>'''
 page = '''<section id="dotBrigadePage" class="page" aria-labelledby="dotBrigadeTitle">
   <header class="brigade-header">
     <button class="back-button" type="button" aria-label="Back to games">←</button>
     <h1 id="dotBrigadeTitle">Dot Brigade</h1>
-    <button class="brigade-button" type="button" data-brigade-pause disabled>Pause</button>
+    <div class="brigade-actions">
+      <button class="brigade-button" type="button" data-brigade-sound aria-label="Sound" aria-pressed="false">♪</button>
+      <button class="brigade-button" type="button" data-brigade-pause disabled aria-label="Pause"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><rect x="3" y="2" width="4" height="14" rx="1"/><rect x="11" y="2" width="4" height="14" rx="1"/></svg></button>
+    </div>
   </header>
   <dl class="brigade-hud">
-    <div><dt>Wave</dt><dd data-brigade-wave>1 / 3</dd></div>
-    <div><dt>Time</dt><dd data-brigade-time>60s</dd></div>
+    <div><dt>Gate</dt><dd data-brigade-wave>1 / 4</dd></div>
+    <div><dt>Time</dt><dd data-brigade-time>35s</dd></div>
     <div><dt>Squad</dt><dd data-brigade-squad>1</dd></div>
-    <div><dt>Shields</dt><dd data-brigade-shields>3</dd></div>
+    <div><dt>Fire</dt><dd data-brigade-fire>Normal</dd></div>
     <div><dt>Score</dt><dd data-brigade-score>0</dd></div>
   </dl>
-  <div class="brigade-arena" tabindex="0" role="group" aria-label="Play field. Recruits on the left, swarm in the middle, weapons on the right. Drag or use the left and right arrows.">
-    <div class="brigade-lanes" aria-hidden="true">
-      <span>Recruits</span><span>Swarm</span>
-      <span>Weapons <small data-brigade-weapon hidden>Spread</small></span>
-    </div>
-    <canvas width="360" height="440" aria-hidden="true"></canvas>
-    <div class="brigade-door" data-brigade-door="recruits" role="img" aria-label="Recruit door, 4 points left">
-      <strong>4</strong>
-    </div>
-    <div class="brigade-door" data-brigade-door="weapons" role="img" aria-label="Weapon door, 5 points left">
-      <strong>5</strong>
-    </div>
-    <div class="brigade-boss" hidden>Boss <progress aria-label="Boss health" max="48" value="48"></progress></div>
-    <span class="brigade-relay" hidden>Supply chain +50</span>
+  <div class="brigade-arena" tabindex="0" role="group" aria-label="Bridge run. Drag or use left and right arrows to steer your leader. Your squad fires automatically.">
+    <canvas width="360" height="560" aria-hidden="true"></canvas>
+    <div class="brigade-boss" hidden>Boss <progress aria-label="Boss health" max="100" value="100"></progress></div>
     <div class="brigade-overlay">
+      <svg class="brigade-hero" aria-hidden="true" viewBox="0 0 110 110">
+        <defs>
+          <linearGradient id="db-shell" x1="0" x2=".35" y2="1"><stop stop-color="#98f1ff"/><stop offset=".48" stop-color="#2687fe"/><stop offset="1" stop-color="#1b43bd"/></linearGradient>
+          <radialGradient id="db-skin" cx=".4" cy=".35" r=".65"><stop stop-color="#ffe2ae"/><stop offset="1" stop-color="#ec965b"/></radialGradient>
+        </defs>
+        <circle cx="55" cy="55" r="52" stroke="white" stroke-width="3" fill="#387eda"/>
+        <circle cx="55" cy="55" r="49" fill="#a2e8ff"/>
+        <g stroke="#102c68" stroke-width="3" stroke-linejoin="round">
+          <path d="M22 94Q22 73 55 73T88 94Q55 119 22 94Z" fill="url(#db-shell)"/>
+          <path d="M39 78 55 97 71 78" fill="#123476"/>
+          <path d="M11 59Q9 11 55 10Q101 11 99 59L86 76H24Z" fill="url(#db-shell)"/>
+          <rect x="19" y="39" rx="22" width="72" height="45" fill="url(#db-skin)"/>
+          <path d="M12 48Q55 31 98 48L95 55Q53 42 15 55Z" fill="#3479ec"/>
+          <rect x="9" y="50" width="13" height="23" rx="6" fill="url(#db-shell)"/>
+          <rect x="88" y="50" width="13" height="23" rx="6" fill="url(#db-shell)"/>
+        </g>
+        <path d="M48 12Q55 10 62 12L65 40H45Z" fill="#ffda59"/>
+        <path d="M55 15 58 22 66 23 60 28 62 36 55 32 48 36 50 28 44 23 52 22Z" fill="#ffec7d" stroke="#ee9213" stroke-width="1.5"/>
+        <path d="M21 37Q25 23 38 20" fill="none" stroke="#bcefff" stroke-width="5" stroke-linecap="round"/>
+        <g fill="#302446">
+          <ellipse cx="39" cy="60" rx="4" ry="6"/><ellipse cx="71" cy="60" rx="4" ry="6"/>
+          <path d="M44 69Q55 72 66 68Q57 87 44 69Z"/>
+        </g>
+        <g fill="white"><circle cx="38" cy="58" r="1.6"/><circle cx="70" cy="58" r="1.6"/>
+          <path d="M47 70Q55 72 63 69L61 72Q55 75 49 73Z"/></g>
+        <g fill="#f58965"><ellipse cx="32" cy="68" rx="5" ry="2.8"/><ellipse cx="78" cy="68" rx="5" ry="2.8"/></g>
+        <path d="M43 91 55 98 67 91V96L55 103 43 96Z" fill="#ffde58"/>
+      </svg>
       <h2>Getting the field ready</h2>
       <p></p>
+      <button class="brigade-button brigade-start" type="button" hidden>Start run</button>
       <div class="brigade-medal" role="img" data-brigade-stars hidden></div>
       <div class="brigade-results">
         <button type="button" class="brigade-button" data-brigade-next hidden>Next level</button>
@@ -71,9 +97,9 @@ page = '''<section id="dotBrigadePage" class="page" aria-labelledby="dotBrigadeT
     </header>
     <p data-brigade-cleared></p>
     <div class="brigade-level-grid"></div>
-    <p>Clear the boss for one star. Catch both types of drop and finish without a hit for the other two.</p>
+    <p>Beat the boss for one star. Reach the squad goal and finish without a hit for the other two.</p>
   </dialog>
-  <p class="brigade-status" role="status"></p>
+  <p class="brigade-status" aria-live="polite" role="status"></p>
 </section>'''
 loader = Path('app/dot-brigade-loader.js').read_text()
 insertion = """
