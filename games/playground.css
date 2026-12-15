@@ -487,7 +487,7 @@ body:has(#playgroundPage.active) .topbar {
   }
 }
 /* Longer paired words and the answer control still fit narrow phones. */
-#playgroundPage[data-toy='rhymes'] .deck .word {
+#playgroundPage:is([data-toy='rhymes'], [data-toy='opposites']) .deck .word {
   font-size: clamp(22px, min(8.4cqw, 6.6cqh), 42px);
 }
 #playgroundPage .turn .answer {
@@ -498,23 +498,24 @@ body:has(#playgroundPage.active) .topbar {
   background: #4a60a5;
   color: white;
 }
-#playgroundPage[data-toy='adding'] .turn span {
+#playgroundPage:is([data-toy='adding'], [data-toy='subtract']) .turn span {
   position: absolute;
   top: 15px;
   right: 18px;
   font-size: 14px;
 }
-#playgroundPage[data-toy='adding'] .listen {
+#playgroundPage:is([data-toy='adding'], [data-toy='subtract']) .listen {
   padding-top: 20px;
 }
-#playgroundPage .lesson-stage.deck .word {
-  overflow-wrap: normal;
+#playgroundPage .deck.long-label .word {
+  font-size: clamp(20px, min(8.4cqw, 6.6cqh), 42px);
 }
 @container (min-aspect-ratio:3/2) and (max-height:520px) {
-  #playgroundPage[data-toy='rhymes'] .deck .word {
+  #playgroundPage .deck.long-label .word,
+  #playgroundPage:is([data-toy='rhymes'], [data-toy='opposites']) .deck .word {
     font-size: clamp(18px, 4.6cqw, 34px);
   }
-  #playgroundPage[data-toy='adding'] .listen {
+  #playgroundPage:is([data-toy='adding'], [data-toy='subtract']) .listen {
     padding-top: 0;
   }
 }

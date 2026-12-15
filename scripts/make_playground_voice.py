@@ -19,42 +19,74 @@ FILES = {
 
 def prompts():
     cards = json.loads(Path('games/learn-cards.json').read_text())
-    numbers = 'Zero One Two Three Four Five Six Seven Eight Nine Ten'.split()
-    colors = 'Red Orange Yellow Green Blue Purple Pink Brown Black White'.split()
-    animals = 'Cat Dog Rabbit Bear Lion Panda Elephant Pig Fox Koala Tiger Frog'.split()
-    vehicles = 'Car Bus Train Airplane Boat Truck Bicycle Tractor Helicopter Rocket'.split()
-    basic = {word: word + '.' for word in numbers + colors + animals + vehicles}
+    numbers = ['Zero'] + cards['numbers'][:-1]
+    words = {
+        word: word + '.'
+        for group in ('numbers', 'colors', 'animals', 'vehicles', 'food', 'feelings', 'geometry',
+                      'teens', 'weather', 'nature', 'clothes', 'home', 'music', 'body')
+        for word in cards[group]
+    }
+    # Keep the original packs stable for existing offline installations.
+    def take(keys):
+        return {key: words.pop(key) for key in keys}
+
+    basic = take(numbers[:11] + list(cards['colors'])[:10] + cards['animals'][:12] + cards['vehicles'][:10])
     yield 'playground-en', basic
 
-    extra = {word: word + '.' for group in ('food', 'feelings', 'geometry', 'teens')
-             for word in cards[group]}
-    for place in cards['positions']:
+    extra = take(cards['food'][:12] + cards['feelings'][:8] + cards['geometry'][:10] + cards['teens'][:10])
+    for place in cards['positions'][:8]:
         target = {'Between': 'two boxes', 'Under': 'the table'}.get(place, 'the box')
         extra[place] = f'The rabbit is {place.lower()} {target}.'
-    for a, b in cards['adding']:
-        key = f'{a} + {b}'
-        expression = f'{numbers[a]} plus {numbers[b].lower()}'
-        extra[key] = f'What is {expression.lower()}?'
-        extra[f'{key} = {a+b}'] = f'{expression} equals {numbers[a+b].lower()}.'
+
+    def math_lines(pairs, operation):
+        for a, b in pairs:
+            sign, result = ('+', a+b) if operation == 'plus' else ('−', a-b)
+            key = f'{a} {sign} {b}'
+            expression = f'{numbers[a]} {operation} {numbers[b].lower()}'
+            yield key, f'What is {expression.lower()}?'
+            yield f'{key} = {result}', f'{expression} equals {numbers[result].lower()}.'
+
+    extra.update(math_lines(cards['adding'][:10], 'plus'))
     yield 'explore-en', extra
 
-    reading = {}
+    reading, more_reading = {}, {}
     for i, word in enumerate(cards['letters']):
-        letter = chr(65+i)
+        letter = chr(65+i%26)
         link = 'is in' if letter == 'X' else 'is for'
-        reading[letter] = f'{letter} {link} {word.lower()}.'
-    for first, last in cards['rhymes']:
-        reading[f'{first} / {last}'] = f'{first} rhymes with {last.lower()}.'
+        phrase = f'{letter} {link} {word.lower()}.'
+        if i < 26:
+            reading[letter] = phrase
+        else:
+            more_reading[letter + ' / ' + word] = phrase
+    for i, (first, last) in enumerate(cards['rhymes']):
+        target = reading if i < 10 else more_reading
+        target[f'{first} / {last}'] = f'{first} rhymes with {last.lower()}.'
     yield 'reading-en', reading
 
-    # Render the whole request in one take so the stress falls on the target word.
     games = {'Big': 'Big.', 'Small': 'Small.', 'Count the carrots': 'Count the carrots.',
              'Well done': 'Well done!', 'Try again': 'Try again.'}
-    for word in numbers + colors:
-        games['Find ' + word] = f'Find {word.lower()}.'
-    for word in animals + vehicles + cards['food'] + cards['geometry']:
-        games['Find the ' + word] = f'Find the {word.lower()}.'
+    more_games = {}
+    for group, labels, old_size in [('numbers', numbers, 11), ('colors', cards['colors'], 10),
+                                    ('animals', cards['animals'], 12), ('vehicles', cards['vehicles'], 10),
+                                    ('food', cards['food'], 12), ('geometry', cards['geometry'], 10)]:
+        prefix = 'Find ' if group in ('numbers', 'colors') else 'Find the '
+        for i, word in enumerate(labels):
+            target = games if i < old_size else more_games
+            target[prefix + word] = f'{prefix}{word.lower()}.'
     yield 'activities-en', games
+
+    words.update({'Left': 'The rabbit is to the left of the box.',
+                  'Right': 'The rabbit is to the right of the box.',
+                  'Near': 'The rabbit is near the box.', 'Far': 'The rabbit is far from the box.'})
+    home = take(dict.fromkeys(word for group in ('weather', 'nature', 'clothes', 'home', 'music', 'body')
+                              for word in cards[group]))
+    yield 'vocabulary-en', words
+    yield 'everyday-en', home
+    for first, last in cards['opposites']:
+        more_reading[f'{first} / {last}'] = f'{first} and {last.lower()}.'
+    yield 'pairs-en', more_reading
+    yield 'math-en', dict([*math_lines(cards['adding'][10:], 'plus'), *math_lines(cards['subtract'], 'minus')])
+    yield 'find-en', more_games
 
 
 def render(engine, phrase):
@@ -106,7 +138,9 @@ def generate(engine, name, lines):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model_dir', type=Path)
-    directory = parser.parse_args().model_dir
+    parser.add_argument('--packs', nargs='+', choices=[name for name, _ in prompts()])
+    args = parser.parse_args()
+    directory = args.model_dir
     for name, digest in FILES.items():
         with (directory/name).open('rb') as f:
             if hashlib.file_digest(f, 'sha256').hexdigest() != digest:
@@ -117,4 +151,5 @@ if __name__ == '__main__':
                                   providers=['CPUExecutionProvider'])
     engine = Kokoro.from_session(session, str(directory/'voices-v1.0.bin'))
     for name, lines in prompts():
-        generate(engine, name, lines)
+        if not args.packs or name in args.packs:
+            generate(engine, name, lines)
