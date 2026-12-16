@@ -52,5 +52,16 @@
         }
       ]
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/search-report",
+      "schedule": "0 13 * * *"
+    }
+  ],
+  "functions": {
+    "api/search-report.js": {
+      "maxDuration": 120
+    }
+  }
 }

@@ -37,7 +37,8 @@ for path in [mapping[k]for k in ('core','ui','css','specs')]+list(mapping['level
 for asset in release['assets']:
     asset['sha']=hashlib.sha256((root/('index.html'if asset['url']=='/'else asset['url'][1:])).read_bytes()).hexdigest()
 template=Path('pwa/sw.js').read_text()
-routes=['/games']+['/games/'+g['slug']for g in json.loads(Path('seo/games.json').read_text())]
+from search_catalogue import paths as search_paths
+routes=search_paths[1:]
 release['release']=hashlib.sha256((json.dumps(release['assets'])+template+json.dumps(routes)+Path('vercel.json').read_text()).encode()).hexdigest()[:20]
 (root/'sw.js').write_text(template.replace('__RELEASE__',json.dumps(release['release'])).replace('__ASSETS__',json.dumps(release['assets'])).replace('__GAME_ROUTES__',json.dumps(routes)))
 (root/'offline-release.json').write_text(json.dumps(release,indent=2))
