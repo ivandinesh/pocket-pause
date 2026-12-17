@@ -26,7 +26,8 @@ s=s[:end]+Path('pwa/save-validators.js').read_text()+s[end:]
 s=s.replace('</body>','<script type="module">'+'await DoPopSaveSafety.ready;\n'+Path('pwa/client.js').read_text()+'</script></body>');p.write_text(s)
 assets=[{'url':'/','sha':hashlib.sha256(p.read_bytes()).hexdigest()}]
 for name in ('manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'):assets.append({'url':'/'+name,'sha':hashlib.sha256((root/name).read_bytes()).hexdigest()})
-routes=['/games']+['/games/'+g['slug']for g in json.loads(Path('seo/games.json').read_text())]
+from search_catalogue import paths as search_paths
+routes=search_paths[1:]
 template=Path('pwa/sw.js').read_text();release=hashlib.sha256((json.dumps(assets)+template+json.dumps(routes)).encode()).hexdigest()[:20]
 (root/'sw.js').write_text(template.replace('__RELEASE__',json.dumps(release)).replace('__ASSETS__',json.dumps(assets)).replace('__GAME_ROUTES__',json.dumps(routes)))
 (root/'offline-release.json').write_text(json.dumps({'release':release,'assets':assets},indent=2))

@@ -1,0 +1,37 @@
+[
+  {
+    "slug":"word-games","name":"Word games","summary":"Build words from a wheel, hunt for hidden letters or solve the daily five-letter challenge.",
+    "tip":"For a quick round, try Word Guess. Prefer a list of words to look for? Start with Word Search. Words gives you letters and lets you discover the list yourself.",
+    "games":{"words":"Words – Letter Wheel Game with 1,000 Puzzles","wordSearch":"Free Word Search – Find Hidden Words in 8 Themes","wordGuess":"Daily Word Guess – Five Letters, Six Tries"}
+  },
+  {
+    "slug":"number-puzzles","name":"Number puzzles","summary":"Solve number grids, combine matching tiles and work out arithmetic clues at your own pace.",
+    "tip":"Try Slide for spatial reasoning without arithmetic. Sudoku and Greater Grid use elimination. For a mix of arithmetic and logic, try Cage Sums.",
+    "games":{"sudoku":"Free Sudoku Online – Notes, Hints & Difficulty Levels","greaterGrid":"Greater Grid – Number Puzzles with Inequality Clues","cageSums":"Cage Sums – Arithmetic Grid Puzzles","skyline":"Skyline – Solve Tower Height Puzzles","slide":"Slide – Sliding Number Tiles in 50 Levels","merge":"Play 2048 Online – Merge Tiles with Undo"}
+  },
+  {
+    "slug":"logic-puzzles","name":"Logic puzzles","summary":"Use clues to place tents, light a board, split regions or reveal a hidden picture.",
+    "tip":"Start with Binary Grid to learn a small set of rules. Try Picture Grid for clues along the edges, then move to Magnets for a challenge with positive and negative poles.",
+    "games":{"binaryGrid":"Binary Grid – 50 Two-Color Logic Puzzles","pictureGrid":"Picture Grid – 30 Free Nonogram Puzzles","rectangles":"Rectangles – Divide the Grid by Area","symmetryIslands":"Symmetry Islands – Rotational Logic Puzzles","fourRegions":"Four Regions – Four-Color Map Puzzles","tents":"Tents – Match Trees and Tents on a Grid","magnets":"Magnets – Positive and Negative Pole Puzzles","lightUp":"Light Up – Place Bulbs to Illuminate the Grid","sightline":"Sightline – Visibility Puzzles in 50 Levels","slant":"Slant – Diagonal Line Logic Puzzles"}
+  },
+  {
+    "slug":"path-puzzles","name":"Path and connection games","summary":"Connect islands, route colored paths and untangle lines. Each board has its own rule for how paths can meet.",
+    "tip":"In Color Paths you fill every square. In Loop the line follows the edges instead. For a different way to connect things, turn the tiles in Rotate Network.",
+    "games":{"zipLine":"Number Path – Connect Checkpoints in Order","flow":"Color Paths – Connect Pairs and Fill the Board","tracks":"Tracks – Draw a Route Using Row and Column Clues","loop":"Loop – Closed Line Puzzles with Number Clues","bridges":"Bridges – Connect Numbered Islands","rotateNetwork":"Rotate Network – Connect the Tiles in 30 Puzzles","untangle":"Untangle – Uncross Lines in 50 Levels","antsApart":"Ants Apart – Draw Lines to Separate Moving Ants"}
+  },
+  {
+    "slug":"memory-and-deduction","name":"Memory and deduction games","summary":"Remember card positions, decode feedback or work backwards from clues to uncover what is hidden.",
+    "tip":"Play Memory Pairs with a friend and take turns choosing cards. If you like keeping track of what each guess reveals, try Color Code or Hidden Rays next.",
+    "games":{"memoryPairs":"Free Memory Matching Game – 30 Levels with Hints","colorCode":"Color Code – Crack a Hidden Four-Symbol Code","hiddenRays":"Hidden Rays – Locate Hidden Dots with Light Beams","dotSweep":"Dot Sweep – Find Safe Tiles Using Number Clues"}
+  },
+  {
+    "slug":"color-and-board-games","name":"Color and board games","summary":"Make a whole board change color, flip lights or plan a sequence of jumps that leaves a single peg.",
+    "tip":"Start with Flood if you prefer expanding one region. Dot Connect rewards a longer chain. In Flip Lights and Peg Solitaire each move changes which moves make sense next.",
+    "games":{"flood":"Flood – Fill the Board with One Color","dotConnect":"Dot Connect – Link Matching Colors in 100 Levels","flipLights":"Flip Lights – Solve the Neighbor Toggle Puzzle","dominoPairs":"Domino Pairs – Match Pips and Cover the Grid","pegSolitaire":"Peg Solitaire – Jump Pegs on a Classic Board"}
+  },
+  {
+    "slug":"arcade-games","name":"Arcade games and fidgets","summary":"Steer, dodge, stack or spin. Choose a quick arcade round or a quiet toy without a score to chase.",
+    "tip":"For a timed challenge, try Ant Tap. Snake and Maze Chase reward steering, while Falling Blocks gives you a preview of the next piece. Pick Fidget for a break without a target.",
+    "games":{"snake":"Free Snake Game – Touch and Keyboard Controls","pac":"Maze Chase – Collect Dots and Evade Spiders","dotBrigade":"Dot Brigade – Squad Runner with 12 Bosses","antTap":"Ant Tap – A 30-Second Ant Tapping Game","fidget":"Fidget Spinners and Gears – Free Online Toys","tetris":"Falling Blocks – Stack Pieces and Clear Rows"}
+  }
+]

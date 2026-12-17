@@ -19,7 +19,8 @@ for file in root.rglob('*.html'):
 previous=json.loads((root/'offline-release.json').read_text())
 paths=[a['url']for a in previous['assets']]+['/'+str(p.relative_to(root))for p in sorted(assets.glob('*.js'))]
 manifest=[{'url':url,'sha':hashlib.sha256((root/('index.html'if url=='/'else url[1:])).read_bytes()).hexdigest()}for url in dict.fromkeys(paths)]
-routes=['/games']+['/games/'+g['slug']for g in json.loads(Path('seo/games.json').read_text())]
+from search_catalogue import paths as search_paths
+routes=search_paths[1:]
 template=Path('pwa/sw.js').read_text()
 release=hashlib.sha256((json.dumps(manifest)+template+json.dumps(routes)+Path('vercel.json').read_text()).encode()).hexdigest()[:20]
 (root/'sw.js').write_text(template.replace('__RELEASE__',json.dumps(release)).replace('__ASSETS__',json.dumps(manifest)).replace('__GAME_ROUTES__',json.dumps(routes)))

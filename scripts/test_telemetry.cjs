@@ -72,3 +72,13 @@ console.log('PASS: exception payload privacy keeps source coordinates without ar
 }
 for(const options of [{host:'localhost'},{off:true},{blocked:true}]){const e=environment(options);e.T.attach({api:e.api});e.T.load('memoryPairs')('failed');e.listeners.error({target:{tagName:'SCRIPT'}});assert.equal(e.events.length,0);assert.equal(e.measurements.length,0);}
 console.log('PASS: lazy-load outcomes and duration are single-use, allowlisted and opt-out aware; asset failures are classified without URLs and deduplicated.');
+{
+ const e=environment();e.document.referrer='https://www.google.se/search?q=PRIVATE';
+ e.T.attach({api:e.api});e.listeners.DOMContentLoaded();
+ const landing=e.events.find(v=>v.name==='dopop.landing');
+ assert.equal(landing.attrs.source,'google');assert.equal(landing.attrs.view,'home');
+ assert(!JSON.stringify(e.events).includes('PRIVATE'));
+ const internal=environment();internal.document.referrer='https://www.dopop.fun/kids';
+ internal.T.attach({api:internal.api});internal.listeners.DOMContentLoaded();
+ assert(!internal.events.some(v=>v.name==='dopop.landing'));
+}

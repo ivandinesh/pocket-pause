@@ -12,7 +12,7 @@ css='''<style>
 markup='''
 <dialog id="privacyAnalyticsDialog" aria-labelledby="privacyAnalyticsTitle">
   <h2 id="privacyAnalyticsTitle" tabindex="-1" autofocus>Privacy &amp; analytics</h2>
-  <p>We collect error, performance and limited usage analytics to help improve DoPop. We count game opens, first gameplay input and visits ending without play. Custom events do not include guesses, answers, board contents or save backups.</p>
+  <p>We collect error, performance and limited usage analytics to help improve DoPop. We count game opens, first gameplay input and visits ending without play. We group landing pages by referral source, such as Google or an unknown source. Custom events do not include guesses, answers, board contents or save backups.</p>
   <div class="privacy-state"><strong id="privacyAnalyticsState">Analytics enabled</strong><span id="privacyAnalyticsHint">Helps improve DoPop</span></div>
   <div class="privacy-actions">
     <button type="button" class="soft-button" id="privacyAnalyticsToggle">Disable analytics</button>
