@@ -1,10 +1,10 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const catalogue=JSON.parse(fs.readFileSync('seo/games.json','utf8')).map(({id,slug})=>({id,slug})),source=fs.readFileSync('app/telemetry.js','utf8').replace('__CATALOGUE__',JSON.stringify(catalogue));
-function environment({host='www.dopop.fun',off=false,blocked=false}={}){
+const catalogue=JSON.parse(fs.readFileSync('seo/games.json','utf8')).map(({id,slug})=>({id,slug})).concat(JSON.parse(fs.readFileSync('seo/kids.json','utf8')).map(({id,slug})=>({id,slug,path:'/kids/'+slug}))),source=fs.readFileSync('app/telemetry.js','utf8').replace('__CATALOGUE__',JSON.stringify(catalogue));
+function environment({host='www.dopop.fun',off=false,blocked=false,route='/?token=private#secret'}={}){
  let now=100,fail=false;const listeners={},events=[],measurements=[],metaViews=[];
  class Store{getItem(){if(blocked)throw Error('Blocked');return off?'1':null;}setItem(){if(fail){const error=Error('private backup contents');error.name='QuotaExceededError';throw error;}}}
  const storage=new Store(),document={hidden:false,documentElement:{dataset:{theme:'dark'}},addEventListener:(name,fn)=>listeners[name]=fn,querySelector:selector=>selector==='.page.active'?{id:'homePage'}:document.dialog?{}:null};
- const ctx={document,location:{hostname:host,origin:'https://'+host,pathname:'/',href:'https://'+host+'/?token=private#secret'},localStorage:storage,Storage:Store,URL,performance:{now:()=>now},matchMedia:()=>({matches:false}),addEventListener:(name,fn)=>listeners[name]=fn};
+ const ctx={document,location:{hostname:host,origin:'https://'+host,pathname:'/',href:'https://'+host+route},history:{replaceState(state,title,url){document.cleanURL=url}},localStorage:storage,Storage:Store,URL,performance:{now:()=>now},matchMedia:()=>({matches:false}),addEventListener:(name,fn)=>listeners[name]=fn};
  vm.createContext(ctx);vm.runInContext(source,ctx);
  const startup=[];const api={pushError:(error,options)=>startup.push({message:error.message,...options}),pushEvent:(name,attrs)=>events.push({name,attrs}),pushMeasurement:(value,options)=>measurements.push({value,options}),setView:value=>metaViews.push(value)};
  return {T:ctx.DOPopTelemetry,startup,events,measurements,metaViews,api,listeners,document,storage,time:n=>now=n,fail:v=>fail=v,optOut:v=>off=v};
@@ -82,3 +82,20 @@ console.log('PASS: lazy-load outcomes and duration are single-use, allowlisted a
  internal.T.attach({api:internal.api});internal.listeners.DOMContentLoaded();
  assert(!internal.events.some(v=>v.name==='dopop.landing'));
 }
+for(const [route,id,clean] of [
+ ['/?via=guide&game=sudoku','sudoku','/?game=sudoku'],
+ ['/?via=guide#playground/animals','animals','/#playground/animals'],
+ ['/?via=guide#playground/PRIVATE_UNKNOWN',null,'/#playground/PRIVATE_UNKNOWN'],
+ ['/?via=guide&game=PRIVATE_UNKNOWN',null,'/?game=PRIVATE_UNKNOWN']
+]){
+ for(const off of [false,true]){
+  const e=environment({route,off});e.listeners.DOMContentLoaded();e.T.attach({api:e.api});
+  assert.equal(e.document.cleanURL,clean);
+  const follows=e.events.filter(v=>v.name==='dopop.guide_play');
+  assert.equal(follows.length,id&&!off?1:0);
+  if(follows.length)assert.equal(follows[0].attrs.game,id);
+  if(id)assert.equal(e.events.filter(v=>v.name==='dopop.landing').length,0);
+  assert(!JSON.stringify(e.events).includes('PRIVATE_UNKNOWN'));
+ }
+}
+console.log('PASS: destination reports one allowlisted guide arrival, respects opt-out and removes its marker.');

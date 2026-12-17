@@ -92,7 +92,7 @@ for group in collections:
         '<p>'+escape(group['summary'])+'</p><p>'+escape(group['tip'])+'</p>',[('Choose a game',members)],[('Game guides','/games')])
     for game in members:
         steps='<h2>How to play</h2><ol>'+''.join('<li>'+escape(step)+'</li>' for step in game['steps'])+'</ol>'
-        detail(game,[('Game guides','/games'),(group['name'],group['path'])],group['name'],'/?game='+quote(game['id']),steps,'A useful starting point',game['tip'],members)
+        detail(game,[('Game guides','/games'),(group['name'],group['path'])],group['name'],'/?via=guide&amp;game='+quote(game['id']),steps,'A useful starting point',game['tip'],members)
 
 shelves={'cards':'Picture flashcards with English audio','littleGames':'Matching and counting games','toys':'Free play, music and drawing'}
 groups={key:[k for k in kids if k['group']==key] for key in shelves}
@@ -109,7 +109,7 @@ for k in kids:
         instructions='<h2>How to play together</h2><p>Tap the large picture to hear the prompt again. Give your child time to choose a picture below it. A new round follows a correct answer.</p>'
     else:
         instructions='<h2>Play at your own pace</h2><p>Use the sound button to switch audio on or off. The circular arrow starts the activity over. Use the back arrow to choose another toy.</p>'
-    detail(k,[('Kids','/kids')],shelves[key],'/#playground/'+k['id'],instructions,'Try this together',k['tip'],groups[key])
+    detail(k,[('Kids','/kids')],shelves[key],'/?via=guide#playground/'+k['id'],instructions,'Try this together',k['tip'],groups[key])
 (root/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join('<url><loc>'+origin+p+'</loc></url>'for p in paths)+'</urlset>\n')
 (root/'robots.txt').write_text('User-agent: *\nAllow: /\n\nSitemap: '+origin+'/sitemap.xml\n')
 # Original dot-mark artwork, encoded with the standard library; no imported art/font.

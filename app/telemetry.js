@@ -56,7 +56,19 @@
   const tag=event.target?.tagName,kind=tag==='SCRIPT'?'script':tag==='LINK'&&event.target.rel==='stylesheet'?'style':tag==='IMG'?'image':null;
   if(kind)signal('asset_error',{view:views.has(view)?view:'home',kind});else if(!tag)startup(event);
  },true);addEventListener('unhandledrejection',startup);
- document.addEventListener('click',event=>{const button=event.target.closest?.('[data-play-game]');if(button)signal('guide_play',{game:button.dataset.playGame});},true);
+ // Report at the destination so unloading the guide cannot cancel the event.
+ // Remove the marker immediately, including when analytics is disabled.
+ function guideArrival(){
+  const url=new URL(location.href);
+  if(url.pathname!=='/'||url.searchParams.get('via')!=='guide')return null;
+  const game=url.searchParams.get('game');
+  const toy=url.hash.match(/^#playground\/(\w+)$/)?.[1];
+  url.searchParams.delete('via');
+  try{history.replaceState(history.state,'',url.pathname+url.search+url.hash);}catch{}
+  if(game)return games.has(game)?game:null;
+  return toy&&guideIDs.includes(toy)&&!games.has(toy)?toy:null;
+ }
+ const arrival=guideArrival();
  document.addEventListener('DOMContentLoaded',()=>{
   const active=document.querySelector('.page.active'),path=location.pathname.replace(/\/$/,'');const guide=catalogue.find(g=>path===(g.path||'/games/'+g.slug));
   select(active?(active.id==='homePage'?'home':active.id.replace(/Page$/,'')):guide?'guide.'+guide.id:path==='/kids'?'kids':'guides');
@@ -72,7 +84,8 @@
      is('ecosia.org')||is('search.brave.com')?'other_search':'other';
    } else source=null;
   }catch{}
-  if(source)signal('landing',{view,source});
+  if(arrival)signal('guide_play',{game:arrival});
+  else if(source)signal('landing',{view,source});
   measure('app_ready',performance.now(),{surface:active?'app':'guide'});
  },{once:true});
  globalThis.DOPopTelemetry={signal,view:select,play,load,attach,filter,allowed};
