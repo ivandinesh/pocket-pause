@@ -59,7 +59,7 @@ for path,file in paths.items():
   assert file.stat().st_size<30000,path
   refs.update(attrs['href'] for tag,attrs in page.links if tag=='a' and attrs.get('href') in details)
  if path.startswith('/kids/'):
-  assert any(attrs.get('href')=='/#playground/'+details[path]['id'] for tag,attrs in page.links if tag=='a')
+  assert any(attrs.get('href')=='/?via=guide#playground/'+details[path]['id'] for tag,attrs in page.links if tag=='a')
   assert 'Try this together' in text
  schemas=[json.loads(content)for attrs,content in page.scripts if attrs.get('type')=='application/ld+json'];assert schemas,path
  assert 'aggregateRating'not in json.dumps(schemas)and'reviewRating'not in json.dumps(schemas)
@@ -67,7 +67,7 @@ for path,file in paths.items():
   game=next(g for g in games if path.endswith('/'+g['slug']));assert page.h1==[game['name']]
   assert descriptions==[game['meta_description']]
   assert game['summary']in text,'SEO must preserve the original visible game introduction'
-  assert any(attrs.get('href')=='/?game='+game['id']for tag,attrs in page.links if tag=='a'),path
+  assert any(attrs.get('href')=='/?via=guide&game='+game['id']for tag,attrs in page.links if tag=='a'),path
   assert 'How to play'in text and 'Controls and progress'in text
   assert file.stat().st_size<30000,(path,'Guide exceeded lightweight HTML budget')
  for tag,attrs in page.links:
