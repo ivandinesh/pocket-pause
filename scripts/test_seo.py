@@ -23,8 +23,8 @@ paths={'/':root/'index.html','/games':root/'games.html',**{'/games/'+g['slug']:r
 from search_catalogue import kids,collections,paths as expected
 for route in expected[2:]:
  paths[route]=root/(route[1:]+'.html')
-assert len(paths)==90
-assert len(kids)==38 and len({k['id'] for k in kids})==38
+assert len(paths)==93
+assert len(kids)==41 and len({k['id'] for k in kids})==41
 for key,source in [('toys','playground'),('cards','learn'),('littleGames','learn')]:
  js=Path('games/'+source+'.js').read_text().split('export const '+key+' = [')[1].split('].map')[0]
  assert set(re.findall(r"\['(\w+)',",js))=={k['id'] for k in kids if k['group']==key}
@@ -82,4 +82,4 @@ assert 'Disallow: /'not in(root/'robots.txt').read_text()
 png=(root/'social-card.png').read_bytes();assert png.startswith(b'\x89PNG');assert struct.unpack('!2I',png[16:24])==(1200,630)
 for name in ('guide.css','guide-client.js','theme.js','theme-colors.js'):assert(root/name).is_file()
 assert 'cleanUrls'in json.loads(Path('vercel.json').read_text())
-print('PASS: 90 search routes, unique metadata, raw-HTML guide links/content, valid JSON-LD, no invented ratings, sitemap/robots, lightweight pages and social card.')
+print('PASS: 93 search routes, unique metadata, raw-HTML guide links/content, valid JSON-LD, no invented ratings, sitemap/robots, lightweight pages and social card.')

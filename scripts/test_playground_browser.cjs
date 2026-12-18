@@ -124,6 +124,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     ...require('../games/pairs-en.json'),
     ...require('../games/math-en.json'),
     ...require('../games/phrases-en.json'),
+    ...require('../games/daily-en.json'),
     ...activities,
   };
   const openLesson = async (id) => {
@@ -297,6 +298,28 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     assert.equal(await word.innerText(), [...visited].at(-1));
     await exitLesson();
   }
+  assert.equal(extra.daily.length, 42);
+  for (const [n, id] of ['dailyone', 'dailytwo', 'daily'].entries()) {
+    await openLesson(id);
+    const lines = toy.locator('.daily-lines button');
+    for (const row of extra.daily) {
+      assert.deepEqual(await lines.allTextContents(), row.slice(0, n + 1));
+      assert.equal(await toy.locator('#toyHint').innerText(), row[3]);
+      await verifyVoice('daily/' + row[n]);
+      await assertControlsVisible();
+      await p.keyboard.press('ArrowRight');
+    }
+    await p.setViewportSize({width:568,height:320});
+    await assertControlsVisible();
+    for (let i = 0; i <= n; i++) {
+      await lines.nth(i).tap();
+      await verifyVoice('daily/' + extra.daily[0][i]);
+    }
+    await listen.tap();
+    await verifyVoice('daily/' + extra.daily[0][n]);
+    await p.setViewportSize({width:320,height:568});
+    await exitLesson();
+  }
   for (const id of ['match', 'sizes', 'find', 'snacks']) {
     await openLesson(id);
     for (const [width, height] of [
@@ -424,7 +447,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 370 spoken cards, full screen and temporary PIN, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 370 spoken cards and 126 Daily talk prompts, full screen and temporary PIN, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);

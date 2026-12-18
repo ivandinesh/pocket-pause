@@ -794,3 +794,95 @@ function subtractArt([a, b], revealed) {
     );
   }).join('');
 }
+
+// Keep the picture fixed as the child hears a word and two longer versions.
+function routineArt(word) {
+  const pair = (art) => group(57, 91, 0.62, art, -8) + group(142, 91, 0.62, art, 8);
+  const bubble = (x, y, r) =>
+    oval(x, y, r, r, '#66b6ed') + oval(x, y, r - 3, r - 3, '#b8ecfc') +
+    oval(x - r * 0.38, y - r * 0.43, r * 0.28, r * 0.19, ivory);
+  const drop = path('M100 14C86 42 46 77 46 110a54 54 0 0 0 108 0c0-33-40-68-54-96', '#409bde') +
+    stroke('M68 109q0-12 11-27', '#a8e7ff', 9) + littleFace(117);
+  const block = (x, y, color) => box(x, y, 53, 53, 9, color) + box(x+6, y+5, 41, 5, 3, '#ffffff65');
+  const teddy = oval(100, 117, 41, 42, '#b97d50') + oval(100, 117, 30, 30, '#ffdbac') +
+    mirror(oval(58, 143, 23, 24, '#bc8057') + oval(58, 145, 14, 14, '#ffdbac')) +
+    group(100, 61, 0.71, animal('Bear'));
+  const arms = mirror(oval(64, 109, 21, 17, '#a56947'));
+  const hand = bodyArt('Hand');
+  const motion = stroke('M43 40L30 26M30 60L11 55M155 30L165 15', navy, 5);
+  switch (word) {
+    case 'Water': return drop;
+    case 'Food':
+      return oval(100, 94, 89, 79, '#8acbd1') + oval(100, 89, 84, 76, ivory) +
+        oval(100, 89, 70, 61, '#f7e7d0') + group(75, 66, 0.44, foodArt('Broccoli')) +
+        group(132, 82, 0.4, foodArt('Egg')) + group(92, 111, 0.46, foodArt('Bread'), 12);
+    case 'Milk':
+      return path('M74 30H126V51Q151 66 151 85V149Q151 164 136 164H64Q49 164 49 149V85Q49 66 74 51Z',ivory,'#83afd0',5) +
+        box(66, 12, 68, 23, 7, ocean) + box(50, 83, 100, 60, 6, '#a6dcfa') + group(100, 112, 0.35, drop);
+    case 'Cup':
+      return stroke('M134 65C205 53 187 133 136 120', '#ac5437', 17) +
+        path('M24 49H147L141 131Q138 155 116 155H55Q30 155 29 131Z', '#ef8664') +
+        oval(85, 49, 62, 18, '#ffaf8a') + oval(85, 48, 52, 11, '#b55141') + group(86, 108, 0.39, shape('Star',ivory));
+    case 'Hands': return pair(hand) + bubble(97, 30, 15) + bubble(124, 19, 9);
+    case 'Soap':
+      return bubble(72, 50, 22) + bubble(118, 26, 13) + bubble(145, 56, 20) +
+        box(20, 72, 160, 83, 38, '#229997') + box(20, 59, 160, 80, 38, '#67d6c3') +
+        stroke('M49 85q5-6 15-6h44', ivory, 7) + littleFace(106);
+    case 'Face': return feelingArt('Happy');
+    case 'Bath':
+      return mirror(box(39, 139, 18, 22, 6, ocean)) +
+        bubble(48, 74, 25) + bubble(78, 64, 18) + group(121, 61, 0.5, worldArt('Duck')) + bubble(160,77,18) +
+        path('M14 85H186L174 129Q168 148 147 148H53Q32 148 26 129Z', '#67b9ee') +
+        box(5, 78, 190, 20, 10, ivory) + littleFace(117);
+    case 'Towel':
+      return stroke('M13 44H187', wood, 12) + box(51, 26, 106, 112, 12, plum) +
+        box(39, 26, 108, 127, 10, '#a188d7') + stroke('M39 123h108m-108 14h108', ivory,6) +
+        group(94, 75, 0.38, drop);
+    case 'Shoes': return pair(worldArt('Shoe'));
+    case 'Door':
+      return box(35, 10, 130, 155, 6, wood) + box(46, 22, 108, 143, 2, '#663d32') +
+        path('M46 22L133 37V165H46Z', '#efad6d') + box(59, 44, 58, 52, 4, '#c7784f') +
+        oval(116, 113, 9, 9, sunny) + stroke('M23 166H177', wood, 6);
+    case 'Up':
+      return mirror(group(43, 62, 0.45, hand, -22) + stroke('M33 87l35 34',lagoon,21)) +
+        box(58,109,84,55,18,lagoon) + group(100,78,0.64,feelingArt('Happy'));
+    case 'Stop':
+      return path('M65 6H135L184 55V125L135 174H65L16 125V55Z','#e95352') +
+        group(98,89,0.81,hand);
+    case 'Home': return worldArt('House');
+    case 'Bubbles':
+      return bubble(61, 105, 45)+bubble(137, 54, 37)+bubble(142, 135, 23)+bubble(50, 28, 12);
+    case 'Help':
+      return box(46,72,108,89,18,'#7cc4ce')+box(38,59,124,28,8,navy)+
+        group(68,46,0.49,hand,-28)+group(141,101,0.57,hand,38)+group(90,119,0.25,shape('Heart',ivory));
+    case 'Blocks':
+      return block(16, 105, ocean)+block(73,105,sunny)+block(130,105,lagoon)+block(48,49,fruitRed)+block(105,49,plum);
+    case 'Again':
+      return group(100,95,0.66,wordArt('Ball'))+stroke('M169 73A73 73 0 1 1 132 29',navy,9)+
+        path('M143 34L106 39L123 7Z',navy);
+    case 'Toys':
+      return group(71,56,0.57,teddy)+group(135,72,0.46,wordArt('Ball'))+
+        box(22,81,156,76,15,'#ed9354')+box(14,72,172,23,9,sunny)+group(100,124,0.32,shape('Star',ivory));
+    case 'More':
+      return group(49,109,0.57,foodArt('Strawberry'))+group(145,68,0.62,foodArt('Strawberry'))+
+        stroke('M102 91h28m-14-14v28', navy,7);
+    case 'Done':
+      return oval(100,93,83,65,ivory)+oval(100,93,66,50,'#ace3da')+stroke('M66 94l22 21 45-46','#177a69',13);
+    case 'Turn':
+      return group(99,95,0.54,wordArt('Ball'))+mirror(group(32,115,0.38,hand,15))+
+        stroke('M41 54Q95 0 151 49',navy,7)+path('M161 57L128 51L151 27Z',navy);
+    case 'Hug': return teddy+group(100,113,0.43,shape('Heart',fruitRed))+arms;
+    case 'No':
+      return group(100,100,0.8,feelingArt('Calm'))+mirror(stroke('M47 29L15 42M22 22L12 43L35 48',navy,6));
+    case 'Bye': return motion+group(100,96,0.95,hand,12);
+    case 'Book':
+      return path('M9 34H191V151Q145 139 100 162Q55 139 9 151Z',navy)+
+        mirror(path('M17 25Q60 14 100 40V148Q61 126 17 136Z',ivory,'#d7c7b5',2))+
+        group(57,77,0.39,shape('Star',sunny))+stroke('M116 64h51m-51 18h51m-51 18h36',ocean,6);
+    case 'Teddy': return teddy+arms;
+    case 'Blanket': return worldArt('Quilt');
+    case 'Light': return worldArt('Lamp');
+    case 'Sleep': return feelingArt('Sleepy');
+    default: return wordArt(word);
+  }
+}

@@ -539,9 +539,11 @@ function phraseArt(label) {
     : '';
   return group(100, 94, size, art) + number;
 }
-function extraCard(id, i, revealed = false) {
+function extraCard(id, i, revealed = false, level = 0) {
   const value = moreCards[id][i];
   switch (id) {
+    case 'daily':
+      return { label: value[level], key: 'daily/' + value[level], art: routineArt(value[0]) };
     case 'twowords':
     case 'threewords':
       return { art: phraseArt(value), label: value };

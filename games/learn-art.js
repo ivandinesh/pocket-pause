@@ -335,6 +335,9 @@ const illustration = (art) =>
   `<svg class="picture" viewBox="0 0 200 180" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">${art}</svg>`;
 export function lessonIcon(id) {
   const pictures = {
+    dailyone: () => routineArt('Water'),
+    dailytwo: () => routineArt('Food'),
+    daily: () => routineArt('Ball') + glint(39, 49) + glint(163, 72, 0.72),
     numbers: () => numeral(3),
     colors: () =>
       group(63, 80, 0.72, crayons('Blue'), -19) +

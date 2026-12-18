@@ -17,6 +17,9 @@ function loadVoice(ctx, url) {
   return buffer;
 }
 export const cards = [
+  ['dailyone', 'Daily · 1 word', '#8dcbbc', 'Name what you see.'],
+  ['dailytwo', 'Daily · 2 words', '#f4a680', 'Add a word to the first line.'],
+  ['daily', 'Daily · 3 words', '#67b4e5', 'Pick a word, then add one more.'],
   ['numbers', 'Numbers', '#a09bed', 'Can you count the apples?'],
   ['colors', 'Colors', '#e995b0', 'Find this color near you.'],
   ['animals', 'Animals', '#f7a755', 'What sound might it make?'],
@@ -60,9 +63,11 @@ function mix(items) {
 }
 
 export function startLearning(root, id, getAudio, hear) {
-  const deck = decks[id] || moreCards[id];
+  const depth = { dailyone: 1, dailytwo: 2, daily: 3 }[id];
+  const deck = depth ? moreCards.daily : decks[id] || moreCards[id];
   const controller = new AbortController();
   const options = { signal: controller.signal };
+
   let index = 0,
     voiceToken = 0,
     playing,
@@ -73,6 +78,7 @@ export function startLearning(root, id, getAudio, hear) {
   root.innerHTML = `
     <div class="lesson-stage ${deck ? 'deck' : 'activity'}">
       <button type="button" class="listen"></button>
+      ${depth ? '<div class="daily-lines" role="group" aria-label="Tap a line to hear it"></div>' : ''}
       ${
         deck
           ? `<div class="turn">
@@ -139,13 +145,32 @@ export function startLearning(root, id, getAudio, hear) {
     say(prompt);
   }
   const answer = root.querySelector('.answer');
+  const lines = root.querySelector('.daily-lines');
+  if (depth) {
+    stage.classList.add('daily-deck');
+    for (let i = 0; i < depth; i++) {
+      const line = document.createElement('button');
+      line.type = 'button';
+      line.onclick = () => {
+        prompt = 'daily/' + deck[index][i];
+        hear();
+      };
+      lines.append(line);
+    }
+  }
   function card(revealed = false) {
     const {
       label,
       art,
       key = label,
       spoken = label,
-    } = decks[id] ? { label: deck[index], art: picture(deck[index]) } : extraCard(id, index, revealed);
+    } = decks[id] ? { label: deck[index], art: picture(deck[index]) } : extraCard(depth ? 'daily' : id, index, revealed, depth - 1);
+    if (depth) {
+      Array.from(lines.children).forEach((line, i) => {
+        line.textContent = deck[index][i];
+      });
+      root.closest('#playgroundPage').querySelector('#toyHint').textContent = deck[index][3];
+    }
     prompt = key;
     stage.classList.toggle('long-label', label.length > 10);
     listen.setAttribute('aria-label', 'Hear ' + spoken);
@@ -155,7 +180,7 @@ export function startLearning(root, id, getAudio, hear) {
         : oval(100, 158, 66, 8, '#56527617') + glint(17, 47, 0.65) + glint(181, 122, 0.8);
     listen.innerHTML =
       illustration(scene + art) +
-      `<span class="word">${label}</span><span class="hear">${speaker} Hear it</span>`;
+      (depth ? '' : `<span class="word">${label}</span><span class="hear">${speaker} Hear it</span>`);
     root.querySelector('.turn span').textContent = index + 1 + ' / ' + deck.length;
     stage.style.setProperty(
       '--paper',
@@ -293,7 +318,10 @@ export function startLearning(root, id, getAudio, hear) {
       options,
     );
     listen.onclick = (e) => {
-      if (!swiped || !e.detail) hear();
+      if (!swiped || !e.detail) {
+        if (depth) prompt = 'daily/' + deck[index][depth - 1];
+        hear();
+      }
       swiped = false;
     };
     root.addEventListener(
