@@ -123,6 +123,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     ...require('../games/everyday-en.json'),
     ...require('../games/pairs-en.json'),
     ...require('../games/math-en.json'),
+    ...require('../games/phrases-en.json'),
     ...activities,
   };
   const openLesson = async (id) => {
@@ -200,6 +201,8 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     ['colors', 16, 1440, 900],
     ['vehicles', 16, 844, 390],
     ['animals', 24, 390, 844],
+    ['twowords', 30, 320, 568],
+    ['threewords', 18, 568, 320],
     ['food', 20, 390, 844],
     ['feelings', 12, 320, 568],
     ['geometry', 15, 1440, 900],
@@ -229,7 +232,13 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
         const prefix = id === 'colors' || id === 'numbers' ? 'Find ' : 'Find the ';
         assert(activities[prefix + label], 'Missing whole prompt for ' + label);
       }
-      if (id === 'letters') {
+      if (id === 'twowords' || id === 'threewords') {
+        assert.equal(label, extra[id][i]);
+        assert.equal(label.split(' ').length, id === 'twowords' ? 2 : 3);
+        assert.equal(await listen.getAttribute('aria-label'), 'Hear ' + label);
+        await verifyVoice(label);
+        await assertControlsVisible();
+      } else if (id === 'letters') {
         const letter = String.fromCharCode(65 + (i % 26));
         assert.equal(label, extra.letters[i]);
         assert.deepEqual((await listen.locator('.picture text').allTextContents()).slice(0, 2), [
@@ -354,7 +363,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 322 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 370 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);

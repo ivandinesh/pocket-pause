@@ -5,7 +5,7 @@ import json,re,os
 from search_catalogue import kids,collections,by_id
 p=Path('index.html');s=p.read_text();catalogue=json.loads(Path('seo/games.json').read_text())
 title='DoPop — Free Puzzle Games, No Ads, No Login'
-description=f'Play {len(catalogue)} free puzzle and browser games plus 36 kids’ activities. Try Sudoku, word search and talking flashcards. No ads or login. Offline play available.'
+description=f'Play {len(catalogue)} free puzzle and browser games plus {len(kids)} kids’ activities. Try Sudoku, word search and talking flashcards. No ads or login. Offline play available.'
 # Preserve the search title after the existing home initialization runs.
 # No visible heading, tagline or game copy changes.
 old_title="document.title='dopop — little games, good moments';"

@@ -96,7 +96,7 @@ for group in collections:
 
 shelves={'cards':'Picture flashcards with English audio','littleGames':'Matching and counting games','toys':'Free play, music and drawing'}
 groups={key:[k for k in kids if k['group']==key] for key in shelves}
-directory('/kids','Free Toddler Games & Talking Flashcards | DoPop','Explore 36 free activities for kids. Pop balloons, match shapes or hear English words with picture flashcards. No ads or login.','Games and flashcards for kids',
+directory('/kids','Free Toddler Games & Talking Flashcards | DoPop',f'Explore {len(kids)} free activities for kids. Pop balloons, match shapes or hear English words with picture flashcards. No ads or login.','Games and flashcards for kids',
     '<p>For a first tap, try Balloon Pop. For a quiet moment together, choose a picture deck and take turns naming what you see. Tap a card to hear the word in English.</p><a class="play-link" href="/#playground">Open Playground →</a>',
     [(title,groups[key]) for key,title in shelves.items()],[])
 decks=json.loads(Path('games/learn-cards.json').read_text())

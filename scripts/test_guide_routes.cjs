@@ -25,8 +25,8 @@ const base='http://127.0.0.1:8765';
    plays++;
   }
  }
- assert.equal(plays,78);
+ assert.equal(plays,80);
  assert.deepEqual(errors,[]);
  await browser.close();
- console.log('PASS: all mobile guide layouts and 78 direct launches');
+ console.log('PASS: all mobile guide layouts and 80 direct launches');
 })().catch(err=>{console.error(err);process.exit(1)});

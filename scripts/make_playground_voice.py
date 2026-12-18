@@ -3,13 +3,12 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
+from card_audio import RATE, phrases, slower, write_pack
 
 from kokoro_onnx import Kokoro
 import numpy as np
 import onnxruntime as rt
 
-RATE = 24000
 VOICE = 'af_heart'
 FILES = {
     'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5',
@@ -117,28 +116,39 @@ def render(engine, phrase):
     return samples
 
 
-def generate(engine, name, lines):
-    offsets = {}
-    audio = bytearray()
-    for key, phrase in lines.items():
-        samples = render(engine, phrase)
-        # Separate clips to protect against small MP3 decoder seek offsets.
-        audio.extend(bytes(RATE // 5))
-        offsets[key] = [round(len(audio) / (RATE*2), 5), round(len(samples) / RATE, 5)]
-        audio.extend((samples * 32767).astype('<i2').tobytes())
-        audio.extend(bytes(RATE // 5))
-    path = Path('games') / name
-    subprocess.run([
-        'ffmpeg', '-loglevel', 'error', '-y', '-ar', str(RATE), '-ac', '1', '-f', 's16le',
-        '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '56k', str(path.with_suffix('.mp3'))
-    ], input=audio, check=True)
-    path.with_suffix('.json').write_text(json.dumps(offsets, indent=2) + '\n')
+def generate(engine, selected):
+    # Reuse the same isolated words for phrases, including partial rebuilds.
+    words = {}
+    needed = set()
+    if not selected or 'phrases-en' in selected:
+        cards = json.loads(Path('games/learn-cards.json').read_text())
+        needed = {word.capitalize() for deck in ('twowords', 'threewords')
+                  for label in cards[deck] for word in label.split()}
+    for name, lines in prompts():
+        whole_pack = not selected or name in selected
+        clips = {}
+        for key, phrase in lines.items():
+            if not whole_pack and key not in needed:
+                continue
+            pcm = (render(engine, phrase) * 32767).astype('<i2').tobytes()
+            if name in ('activities-en', 'find-en'):
+                clips[key] = pcm
+                if key in needed:
+                    words[key] = slower(pcm)
+            else:
+                clips[key] = slower(pcm)
+                if key in needed:
+                    words[key] = clips[key]
+        if whole_pack:
+            write_pack(name, clips)
+    if needed:
+        write_pack('phrases-en', dict(phrases(words)))
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('model_dir', type=Path)
-    parser.add_argument('--packs', nargs='+', choices=[name for name, _ in prompts()])
+    parser.add_argument('--packs', nargs='+', choices=[name for name, _ in prompts()] + ['phrases-en'])
     args = parser.parse_args()
     directory = args.model_dir
     for name, digest in FILES.items():
@@ -150,6 +160,4 @@ if __name__ == '__main__':
     session = rt.InferenceSession(str(directory/'kokoro-v1.0.onnx'), options,
                                   providers=['CPUExecutionProvider'])
     engine = Kokoro.from_session(session, str(directory/'voices-v1.0.bin'))
-    for name, lines in prompts():
-        if not args.packs or name in args.packs:
-            generate(engine, name, lines)
+    generate(engine, args.packs)
