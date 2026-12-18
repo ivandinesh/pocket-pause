@@ -351,6 +351,67 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   await listen.tap();
   await verifyVoice('Car');
   await exitLesson();
+  // Stay within Playground even if fullscreen is unavailable or the browser drops it.
+  const enter = p.getByRole('button', {name:'Full screen', exact:true});
+  const exit = p.getByRole('button', {name:'Exit full screen', exact:true});
+  const pin = p.getByLabel('Two-digit PIN');
+  const pinSubmit = p.locator('.play-pin [type=submit]');
+  async function submitCode(code) {
+    await pin.fill(code);
+    await pinSubmit.click();
+  }
+  await p.setViewportSize({width:320,height:568});
+  await enter.click();
+  await pin.fill('0');
+  assert(await pinSubmit.isDisabled());
+  await submitCode('07');
+  await exit.waitFor();
+  assert.equal(await p.locator('#homeUtilities:visible,.shelf-switch:visible,#brandHome:visible').count(),0);
+  await p.evaluate(async () => { if (document.fullscreenElement) await document.exitFullscreen(); });
+  await exit.waitFor();
+  await p.keyboard.press('Escape');
+  await pin.waitFor();
+  await p.keyboard.press('Escape');
+  await pin.waitFor({state:'hidden'});
+  await openLesson('twowords');
+  await toy.getByLabel('Next card').tap();
+  const currentLabel = await word.innerText();
+  await exit.click();
+  await submitCode('70');
+  assert.match(await p.locator('#playPinError').innerText(),/Incorrect/);
+  await p.locator('.play-pin button[type=button]').click();
+  assert.equal(await word.innerText(),currentLabel);
+  await exitLesson();
+  await p.goBack();
+  await exit.waitFor();
+  await tiles.first().waitFor();
+  assert.equal(new URL(p.url()).hash,'#playground');
+  await p.reload();
+  await exit.waitFor();
+  await exit.click();
+  await submitCode('07');
+  await enter.waitFor();
+  assert.equal(await p.evaluate(()=>sessionStorage.getItem('dopop.playground.session')),null);
+
+  // Mobile fallback also works offline inside an activity, without restarting it.
+  await p.evaluate(()=>{ document.documentElement.requestFullscreen = undefined; });
+  await openLesson('animals');
+  await toy.getByLabel('Next card').tap();
+  await enter.click();
+  await submitCode('00');
+  await exit.waitFor();
+  assert.equal(await word.innerText(),'Dog');
+  await assertControlsVisible();
+  await p.setViewportSize({width:568,height:320});
+  await assertControlsVisible();
+  await exit.click();
+  await submitCode('07');
+  assert(await pin.isVisible());
+  await submitCode('00');
+  await enter.waitFor();
+  assert.equal(await word.innerText(),'Dog');
+  await exitLesson();
+  await p.setViewportSize({width:390,height:844});
   await p.locator('.shelf-switch a').first().tap();
   assert.deepEqual(await p.locator('.game-card:visible').allTextContents(), oldGames);
   await p.locator('.game-card').first().click();
@@ -363,7 +424,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 370 spoken cards, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 370 spoken cards, full screen and temporary PIN, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);

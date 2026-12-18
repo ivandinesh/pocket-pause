@@ -448,6 +448,10 @@ Ant Tap is a 30-second, full-viewport game. Tap or click the moving ants to scor
 
 The Puzzles and Playground switch keeps the original game order and opens a second home at `/#playground`. A toy can be bookmarked directly, for example `/#playground/shapes`. Back or Escape returns to the toy shelf.
 
+The full-screen button on Playground and in each activity asks for a fresh two-digit PIN. Children can move between activities while the puzzle shelf, settings and links are hidden. Use the same button and PIN to exit. Three wrong entries trigger a ten-second pause. The PIN is kept in session storage for refreshes and cleared on exit. If storage is unavailable it lasts only until reload. If forgotten, open DoPop in a fresh tab after closing the original tab.
+
+This is an in-app guard for accidental taps. Device gestures, browser navigation and switching apps remain available. Fullscreen API support is optional. When unsupported or dismissed, the compact Playground layout stays active until unlocked.
+
 Learning cards include 370 illustrated cards in 22 decks. Tap a picture to hear it in English, then swipe, use the arrows or press Left and Right. Each deck offers a short idea for playing together. Choose a starting point by interest and readiness.
 
 - For toddlers, try naming Food, Animals, Vehicles and Colors together. Copy a face from Feelings or count the apples in Numbers (0–20).

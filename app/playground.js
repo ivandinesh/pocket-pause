@@ -47,6 +47,123 @@
     library,
     revision = 0;
 
+  // Browser fullscreen is optional. Only the in-app Playground boundary uses a PIN.
+  const pinKey = 'dopop.playground.session';
+  const inPlayground = () => /^#playground(?:\/|$)/.test(location.hash);
+  let pin = '', failures = 0, retryAt = 0, ownsScreen = false;
+  try {
+    const saved = sessionStorage.getItem(pinKey);
+    if (inPlayground() && /^[0-9]{2}$/.test(saved)) pin = saved;
+    else sessionStorage.removeItem(pinKey);
+  } catch { /* Storage restrictions leave the current page usable. */ }
+
+  const root = document.documentElement;
+  const header = page.querySelector('header');
+  const footer = page.querySelector('footer');
+  const reset = page.querySelector('[data-reset]');
+  const screenButton = document.createElement('button');
+  screenButton.type = 'button';
+  screenButton.className = 'play-screen icon-button';
+  screenButton.setAttribute('aria-haspopup', 'dialog');
+  document.querySelector('.top-actions').append(screenButton);
+  const toyScreen = screenButton.cloneNode();
+  header.append(toyScreen);
+  screenButton.hidden = true;
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'play-pin';
+  dialog.setAttribute('aria-labelledby', 'playPinTitle');
+  dialog.innerHTML = `
+    <form autocomplete="off">
+      <h2 id="playPinTitle"></h2>
+      <p id="playPinHelp"></p>
+      <input inputmode="numeric" pattern="[0-9]{2}" maxlength="2" required autofocus
+        aria-label="Two-digit PIN" aria-describedby="playPinHelp playPinError" autocomplete="off">
+      <p id="playPinError" role="status"></p>
+      <div><button type="button">Cancel</button><button type="submit"></button></div>
+    </form>`;
+  document.body.append(dialog);
+  const entry = dialog.querySelector('input');
+  const submit = dialog.querySelector('[type=submit]');
+  const error = $('playPinError');
+
+  function updateScreen() {
+    root.classList.toggle('play-full', Boolean(pin));
+    const label = pin ? 'Exit full screen' : 'Full screen';
+    const path = pin
+      ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6'
+      : 'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6';
+    for (const button of [screenButton, toyScreen]) {
+      button.title = label;
+      button.setAttribute('aria-label', label);
+      button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+    }
+    if (pin) header.insertBefore(reset, volume);
+    else footer.append(reset);
+  }
+  updateScreen();
+  function askPin() {
+    if (dialog.open) return;
+    session?.silence();
+    $('playPinTitle').textContent = pin ? 'Exit full screen' : 'Full screen';
+    $('playPinHelp').textContent = pin
+      ? 'Enter the two-digit PIN you chose for this session.'
+      : 'Set a two-digit PIN to exit full screen. This keeps play inside Playground, but you can still switch apps.';
+    entry.type = pin ? 'password' : 'text';
+    entry.value = '';
+    error.textContent = '';
+    submit.textContent = pin ? 'Exit' : 'Start';
+    submit.disabled = true;
+    dialog.showModal();
+    entry.focus();
+  }
+  screenButton.onclick = toyScreen.onclick = askPin;
+  dialog.querySelector('[type=button]').onclick = () => dialog.close();
+  dialog.onclose = () => { entry.value = ''; };
+  entry.oninput = () => {
+    entry.value = entry.value.replace(/[^0-9]/g, '').slice(0, 2);
+    submit.disabled = entry.value.length !== 2;
+    error.textContent = '';
+  };
+  dialog.querySelector('form').onsubmit = (event) => {
+    event.preventDefault();
+    if (!/^[0-9]{2}$/.test(entry.value)) return;
+    const now = Date.now();
+    if (pin && (now < retryAt || entry.value !== pin)) {
+      if (now >= retryAt && ++failures >= 3) {
+        failures = 0;
+        retryAt = now + 10000;
+      }
+      error.textContent = now < retryAt
+        ? 'Please wait ' + Math.ceil((retryAt - now) / 1000) + ' seconds.'
+        : 'Incorrect PIN. Try again.';
+      entry.value = '';
+      submit.disabled = true;
+      entry.focus();
+      return;
+    }
+    pin = pin ? '' : entry.value;
+    failures = retryAt = 0;
+    entry.value = '';
+    dialog.close();
+    try {
+      if (pin) sessionStorage.setItem(pinKey, pin);
+      else sessionStorage.removeItem(pinKey);
+    } catch { /* Keep the PIN in memory only. */ }
+    updateScreen();
+    if (pin && root.requestFullscreen && !document.fullscreenElement) {
+      ownsScreen = true;
+      try {
+        root.requestFullscreen().catch(() => { ownsScreen = false; });
+      } catch { ownsScreen = false; }
+    } else if (!pin && ownsScreen && document.fullscreenElement === root) {
+      document.exitFullscreen().catch(() => {});
+    }
+  };
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) ownsScreen = false;
+  });
+
   function soundUI() {
     volume.setAttribute('aria-pressed', String(sound));
     enable.hidden = sound || !selected?.musical;
@@ -65,7 +182,12 @@
   }
   page.querySelector('[data-leave]').onclick = leave;
   document.addEventListener('keydown', (e) => {
-    if (currentPage === 'playground' && e.key === 'Escape' && !e.repeat) leave();
+    if (e.key !== 'Escape' || e.repeat || dialog.open) return;
+    if (pin) {
+      // Escape must not also dismiss the dialog it just opened.
+      e.preventDefault();
+      askPin();
+    } else if (currentPage === 'playground') leave();
   });
 
   function navigate(hash, replace = false) {
@@ -87,7 +209,7 @@
 
   function displayShelf(play) {
     if (play === !shelf.hidden) return;
-    shelf.hidden = !play;
+    shelf.hidden = screenButton.hidden = !play;
     home.classList.toggle('show-toys', play);
     intro.innerHTML = play
       ? '<h1>playground<span>.</span></h1><p>Tap, swipe, make a little noise.</p>'
@@ -137,8 +259,13 @@
   }
   async function route() {
     const ticket = ++revision;
+    if (pin && !inPlayground()) {
+      // Keep same-document Back inside the shelf. Never trap browser/app exits.
+      history.replaceState(null, '', '#playground');
+    }
     const hash = location.hash;
-    const play = /^#playground(?:\/|$)/.test(hash);
+    const play = inPlayground();
+    if (dialog.open) dialog.close();
     const previous = selected;
     if (session) {
       session.stop();
