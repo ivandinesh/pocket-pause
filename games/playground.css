@@ -623,3 +623,41 @@ body:has(#playgroundPage.active) .topbar {
   .play-pin p { margin: 6px 0 10px; }
   .play-pin input { font-size: 24px; }
 }
+
+/* Daily Talk decks share the same pictures and add a tappable line at each step. */
+.lesson-stage.daily-deck {
+  grid-template-rows: minmax(0, 1fr) auto auto;
+}
+.daily-lines {
+  display: grid;
+  gap: 4px;
+  width: min(100%, 400px);
+  margin: auto;
+}
+#playgroundPage .lesson .daily-lines button {
+  min-height: 44px;
+  background: #ffffff9e;
+  color: #384569;
+  font-size: clamp(17px, min(7cqw, 4.8cqh), 29px);
+  font-weight: 650;
+  border-radius: 20px;
+  box-shadow: none;
+  padding: 3px;
+  line-height: 1.1;
+}
+#playgroundPage .lesson .daily-lines button:last-child {
+  background: #435db4;
+  color: white;
+}
+#playgroundPage .daily-deck .listen .picture { height: 100%; }
+@container (min-aspect-ratio: 3/2) and (max-height:520px) {
+  .lesson-stage.daily-deck {
+    grid-template-columns: 35% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) 44px;
+    gap: 4px;
+    padding: 5px 10px;
+  }
+  #playgroundPage .daily-deck .listen { display: flex; }
+  .daily-deck .turn { grid-area: 2 / 1 / 3 / 3; }
+  .daily-lines { gap: 1px; }
+}

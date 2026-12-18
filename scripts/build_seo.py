@@ -103,8 +103,10 @@ decks=json.loads(Path('games/learn-cards.json').read_text())
 for k in kids:
     key=k['group']
     if key=='cards':
-        count=len(decks[k['id']])
+        count=len(decks['daily' if k['id'].startswith('daily') else k['id']])
         instructions=f'<h2>Explore the {count} cards</h2><p>Tap the picture to hear it in English. Swipe or use the arrows to move between cards. Tap again to repeat the audio.</p>'
+        if k['id'].startswith('daily'):
+            instructions=f'<h2>Explore {count} everyday pictures</h2><p>Tap a line to hear it in English. Tap the picture to hear the highlighted line. Swipe the picture or use the arrows to change cards.</p>'
     elif key=='littleGames':
         instructions='<h2>How to play together</h2><p>Tap the large picture to hear the prompt again. Give your child time to choose a picture below it. A new round follows a correct answer.</p>'
     else:

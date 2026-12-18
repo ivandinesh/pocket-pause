@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const base='http://127.0.0.1:8765';
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||undefined});
- const p=await browser.newPage({viewport:{width:320,height:680},serviceWorkers:'block'});
+ const p=await browser.newPage({viewport:{width:320,height:683},serviceWorkers:'block'});
  const errors=[];
  p.on('pageerror',err=>errors.push(err.message));
  p.setDefaultTimeout(5000);
@@ -25,8 +25,8 @@ const base='http://127.0.0.1:8765';
    plays++;
   }
  }
- assert.equal(plays,80);
+ assert.equal(plays,83);
  assert.deepEqual(errors,[]);
  await browser.close();
- console.log('PASS: all mobile guide layouts and 80 direct launches');
+ console.log('PASS: all mobile guide layouts and 83 direct launches');
 })().catch(err=>{console.error(err);process.exit(1)});

@@ -1,0 +1,506 @@
+{
+  "daily/Water": [
+    0.1,
+    0.97529
+  ],
+  "daily/More water": [
+    1.27529,
+    1.33112
+  ],
+  "daily/More water, please": [
+    2.80642,
+    1.86117
+  ],
+  "daily/Food": [
+    4.86758,
+    0.93117
+  ],
+  "daily/More food": [
+    5.99875,
+    1.29487
+  ],
+  "daily/More food, please": [
+    7.49362,
+    1.91121
+  ],
+  "daily/Milk": [
+    9.60483,
+    0.93879
+  ],
+  "daily/Drink milk": [
+    10.74362,
+    1.22025
+  ],
+  "daily/I drink milk": [
+    12.16388,
+    1.62808
+  ],
+  "daily/Cup": [
+    13.99196,
+    0.70112
+  ],
+  "daily/My cup": [
+    14.89308,
+    1.15938
+  ],
+  "daily/That's my cup": [
+    16.25246,
+    1.57867
+  ],
+  "daily/Spoon": [
+    18.03112,
+    0.98358
+  ],
+  "daily/My spoon": [
+    19.21471,
+    1.3945
+  ],
+  "daily/Here's my spoon": [
+    20.80921,
+    1.77858
+  ],
+  "daily/Banana": [
+    22.78779,
+    1.06917
+  ],
+  "daily/Yellow banana": [
+    24.05696,
+    1.55546
+  ],
+  "daily/A yellow banana": [
+    25.81242,
+    1.78083
+  ],
+  "daily/Hands": [
+    27.79325,
+    0.97754
+  ],
+  "daily/Wash hands": [
+    28.97079,
+    1.48842
+  ],
+  "daily/Wash my hands": [
+    30.65921,
+    1.78129
+  ],
+  "daily/Soap": [
+    32.6405,
+    0.83758
+  ],
+  "daily/More soap": [
+    33.67808,
+    1.23929
+  ],
+  "daily/More soap, please": [
+    35.11738,
+    1.89508
+  ],
+  "daily/Face": [
+    37.21246,
+    0.97488
+  ],
+  "daily/My face": [
+    38.38733,
+    1.30479
+  ],
+  "daily/Wash my face": [
+    39.89213,
+    1.78333
+  ],
+  "daily/Teeth": [
+    41.87546,
+    0.81792
+  ],
+  "daily/Brush teeth": [
+    42.89337,
+    1.32096
+  ],
+  "daily/Brush my teeth": [
+    44.41433,
+    1.58462
+  ],
+  "daily/Bath": [
+    46.19896,
+    0.92967
+  ],
+  "daily/Bath time": [
+    47.32863,
+    1.33796
+  ],
+  "daily/It's bath time": [
+    48.86658,
+    1.73562
+  ],
+  "daily/Towel": [
+    50.80221,
+    0.95717
+  ],
+  "daily/My towel": [
+    51.95938,
+    1.32262
+  ],
+  "daily/Where's my towel?": [
+    53.482,
+    1.74075
+  ],
+  "daily/Shirt": [
+    55.42275,
+    0.85492
+  ],
+  "daily/My shirt": [
+    56.47767,
+    1.25137
+  ],
+  "daily/Here's my shirt": [
+    57.92904,
+    1.68058
+  ],
+  "daily/Pants": [
+    59.80962,
+    0.96625
+  ],
+  "daily/Pants on": [
+    60.97588,
+    1.188
+  ],
+  "daily/Put pants on": [
+    62.36388,
+    1.54313
+  ],
+  "daily/Socks": [
+    64.107,
+    0.97713
+  ],
+  "daily/Socks on": [
+    65.28413,
+    1.22612
+  ],
+  "daily/Put socks on": [
+    66.71025,
+    1.62629
+  ],
+  "daily/Shoes": [
+    68.53654,
+    0.93654
+  ],
+  "daily/Shoes off": [
+    69.67308,
+    1.15079
+  ],
+  "daily/Take shoes off": [
+    71.02388,
+    1.35613
+  ],
+  "daily/Hat": [
+    72.58,
+    0.76125
+  ],
+  "daily/My hat": [
+    73.54125,
+    1.183
+  ],
+  "daily/That's my hat": [
+    74.92425,
+    1.57392
+  ],
+  "daily/Coat": [
+    76.69817,
+    0.92754
+  ],
+  "daily/My coat": [
+    77.82571,
+    1.26113
+  ],
+  "daily/Get my coat": [
+    79.28683,
+    1.51717
+  ],
+  "daily/Door": [
+    81.004,
+    0.912
+  ],
+  "daily/The door": [
+    82.116,
+    1.098
+  ],
+  "daily/Open the door": [
+    83.414,
+    1.60025
+  ],
+  "daily/Up": [
+    85.21425,
+    0.63875
+  ],
+  "daily/Up, please": [
+    86.053,
+    1.25446
+  ],
+  "daily/Pick me up": [
+    87.50746,
+    1.03192
+  ],
+  "daily/Car": [
+    88.73937,
+    0.80342
+  ],
+  "daily/Red car": [
+    89.74279,
+    1.30283
+  ],
+  "daily/A red car": [
+    91.24563,
+    1.364
+  ],
+  "daily/Bus": [
+    92.80962,
+    0.88713
+  ],
+  "daily/Yellow bus": [
+    93.89675,
+    1.40408
+  ],
+  "daily/A yellow bus": [
+    95.50083,
+    1.57779
+  ],
+  "daily/Stop": [
+    97.27863,
+    0.92342
+  ],
+  "daily/Stop here": [
+    98.40204,
+    1.25025
+  ],
+  "daily/Let's stop here": [
+    99.85229,
+    1.65171
+  ],
+  "daily/Home": [
+    101.704,
+    0.91104
+  ],
+  "daily/Go home": [
+    102.81504,
+    1.19283
+  ],
+  "daily/Let's go home": [
+    104.20788,
+    1.56838
+  ],
+  "daily/Ball": [
+    105.97625,
+    0.84771
+  ],
+  "daily/My ball": [
+    107.02396,
+    1.207
+  ],
+  "daily/Where's my ball?": [
+    108.43096,
+    1.63471
+  ],
+  "daily/Bubbles": [
+    110.26567,
+    1.023
+  ],
+  "daily/Pop bubbles": [
+    111.48867,
+    1.48358
+  ],
+  "daily/Let's pop bubbles": [
+    113.17225,
+    1.95904
+  ],
+  "daily/Help": [
+    115.33129,
+    0.88771
+  ],
+  "daily/Help me": [
+    116.419,
+    1.21012
+  ],
+  "daily/Help me, please": [
+    117.82913,
+    1.58646
+  ],
+  "daily/Blocks": [
+    119.61558,
+    0.96279
+  ],
+  "daily/Stack blocks": [
+    120.77837,
+    1.49542
+  ],
+  "daily/Stack my blocks": [
+    122.47379,
+    1.8795
+  ],
+  "daily/Again": [
+    124.55329,
+    0.86533
+  ],
+  "daily/Play again": [
+    125.61862,
+    1.20962
+  ],
+  "daily/Let's play again": [
+    127.02825,
+    1.73954
+  ],
+  "daily/Toys": [
+    128.96779,
+    0.98917
+  ],
+  "daily/Toys away": [
+    130.15696,
+    1.31846
+  ],
+  "daily/Put toys away": [
+    131.67542,
+    1.63954
+  ],
+  "daily/More": [
+    133.51496,
+    0.89938
+  ],
+  "daily/One more": [
+    134.61433,
+    1.17162
+  ],
+  "daily/One more, please": [
+    135.98596,
+    1.72287
+  ],
+  "daily/Done": [
+    137.90883,
+    0.84842
+  ],
+  "daily/All done": [
+    138.95725,
+    1.19017
+  ],
+  "daily/I'm all done": [
+    140.34742,
+    1.36462
+  ],
+  "daily/Turn": [
+    141.91204,
+    0.90563
+  ],
+  "daily/My turn": [
+    143.01767,
+    1.25875
+  ],
+  "daily/It's my turn": [
+    144.47642,
+    1.54596
+  ],
+  "daily/Hug": [
+    146.22237,
+    0.88567
+  ],
+  "daily/Big hug": [
+    147.30804,
+    1.15479
+  ],
+  "daily/A big hug": [
+    148.66283,
+    1.45683
+  ],
+  "daily/No": [
+    150.31967,
+    0.85938
+  ],
+  "daily/No thanks": [
+    151.37904,
+    1.39729
+  ],
+  "daily/No, thank you": [
+    152.97633,
+    1.69492
+  ],
+  "daily/Bye": [
+    154.87125,
+    0.91121
+  ],
+  "daily/Bye, Daddy": [
+    155.98246,
+    1.31225
+  ],
+  "daily/Bye for now": [
+    157.49471,
+    1.448
+  ],
+  "daily/Book": [
+    159.14271,
+    0.86208
+  ],
+  "daily/My book": [
+    160.20479,
+    1.18754
+  ],
+  "daily/Here's my book": [
+    161.59233,
+    1.63604
+  ],
+  "daily/Teddy": [
+    163.42837,
+    0.97083
+  ],
+  "daily/My teddy": [
+    164.59921,
+    1.23988
+  ],
+  "daily/Hug my teddy": [
+    166.03908,
+    1.66421
+  ],
+  "daily/Blanket": [
+    167.90329,
+    1.10467
+  ],
+  "daily/My blanket": [
+    169.20796,
+    1.45867
+  ],
+  "daily/Here's my blanket": [
+    170.86662,
+    1.95725
+  ],
+  "daily/Light": [
+    173.02388,
+    0.86979
+  ],
+  "daily/Light off": [
+    174.09367,
+    0.98654
+  ],
+  "daily/Light off, please": [
+    175.28021,
+    1.46879
+  ],
+  "daily/Bed": [
+    176.949,
+    0.90367
+  ],
+  "daily/My bed": [
+    178.05267,
+    1.185
+  ],
+  "daily/That's my bed": [
+    179.43767,
+    1.56217
+  ],
+  "daily/Sleep": [
+    181.19983,
+    0.92571
+  ],
+  "daily/Sleep well": [
+    182.32554,
+    1.19925
+  ],
+  "daily/Sleep well, Teddy": [
+    183.72479,
+    1.80604
+  ]
+}

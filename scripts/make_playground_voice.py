@@ -9,6 +9,9 @@ from kokoro_onnx import Kokoro
 import numpy as np
 import onnxruntime as rt
 
+# Audio generation runs locally without runtime telemetry.
+rt.disable_telemetry_events()
+
 VOICE = 'af_heart'
 FILES = {
     'kokoro-v1.0.onnx': '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5',
@@ -86,9 +89,39 @@ def prompts():
     yield 'pairs-en', more_reading
     yield 'math-en', dict([*math_lines(cards['adding'][10:], 'plus'), *math_lines(cards['subtract'], 'minus')])
     yield 'find-en', more_games
+    # Keep full utterances together, with their own intonation and punctuation.
+    yield 'daily-en', {
+        'daily/' + label: label if label.endswith('?') else label + '.'
+        for row in cards['daily'] for label in row[:3]
+    }
 
 
-def render(engine, phrase):
+# Some very short clips acquire a vowel before the first consonant. Give the
+# voice a lead-in, then cut in its silence well before the target word.
+LEAD_IN = {
+    'Cup.', 'Spoon.', 'Banana.', 'Soap.', 'Teeth.', 'Shirt.', 'Socks.', 'Shoes.', 'Hat.',
+    'Up.', 'Car.', 'Stop.', 'Ball.', 'Blocks.', 'Again.', 'Blanket.', 'Light.', 'Sleep.',
+    'Drink milk.', 'Brush teeth.', 'Brush my teeth.', 'Socks on.', 'Shoes off.',
+    'Take shoes off.', 'Up, please.', 'Pick me up.', 'Stop here.', 'Stack blocks.',
+    'Light off.', 'Light off, please.', 'Sleep well.', 'A red car.',
+}
+
+
+def isolated(engine, phrase, sounds, speed):
+    for lead in ('Okay.', 'Okay!', 'Now.', 'Look.'):
+        context = engine.tokenizer.phonemize(lead) + ' ' + sounds
+        samples, rate = engine.create(context, voice=VOICE, is_phonemes=True, speed=speed, trim=False)
+        frame = RATE // 100
+        power = np.mean(samples[:len(samples)//frame*frame].reshape(-1, frame)**2, axis=1)
+        voice = np.flatnonzero(power > 0.002**2)
+        gaps = [(b-a, a, b) for a,b in zip(voice, voice[1:]) if 82 <= a <= 132 and b-a >= 8]
+        if gaps:
+            _, a, b = max(gaps)
+            return samples[frame*((a+b)//2):], rate
+    raise ValueError(f'Check lead-in for {phrase}')
+
+
+def render(engine, phrase, *, daily=False):
     phonemes = engine.tokenizer.phonemize
     if len(phrase) > 2 and phrase[1:5] == ' is ':
         # Phonemize letter names in isolation so A never becomes the article "a".
@@ -96,7 +129,13 @@ def render(engine, phrase):
     else:
         sounds = phonemes(phrase)
     speed = 0.88 if ' ' in phrase else 0.84
-    samples, rate = engine.create(sounds, voice=VOICE, is_phonemes=True, speed=speed, trim=False)
+    if daily:
+        # Speak each complete phrase in one breath, keeping connected speech.
+        speed = {1: 0.83, 2: 0.80, 3: 0.77}[len(phrase.split())]
+    if daily and phrase in LEAD_IN:
+        samples, rate = isolated(engine, phrase, sounds, min(speed, 0.77))
+    else:
+        samples, rate = engine.create(sounds, voice=VOICE, is_phonemes=True, speed=speed, trim=False)
     if rate != RATE or not np.isfinite(samples).all():
         raise ValueError(phrase)
     # Trim the model's long pauses, retaining quiet consonants and the natural release.
@@ -130,7 +169,7 @@ def generate(engine, selected):
         for key, phrase in lines.items():
             if not whole_pack and key not in needed:
                 continue
-            pcm = (render(engine, phrase) * 32767).astype('<i2').tobytes()
+            pcm = (render(engine, phrase, daily=name == 'daily-en') * 32767).astype('<i2').tobytes()
             if name in ('activities-en', 'find-en'):
                 clips[key] = pcm
                 if key in needed:
