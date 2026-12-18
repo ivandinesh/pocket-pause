@@ -529,9 +529,22 @@ function letterArt(i) {
 function rhymeArt([a, b]) {
   return group(50, 90, 0.52, wordArt(a), -4) + group(150, 90, 0.52, wordArt(b), 4);
 }
+function phraseArt(label) {
+  const words = label.split(' ').map((word) => word[0].toUpperCase() + word.slice(1));
+  const noun = words.pop();
+  const art = shapesList.includes(noun) ? shape(noun, paints[words.at(-1)]) : wordArt(noun);
+  const size = words.includes('Small') ? 0.53 : words.includes('Big') ? 1.06 : 0.87;
+  const number = words.includes('One')
+    ? oval(28, 31, 21, 21, ivory) + artText(28, 41, 28, '1')
+    : '';
+  return group(100, 94, size, art) + number;
+}
 function extraCard(id, i, revealed = false) {
   const value = moreCards[id][i];
   switch (id) {
+    case 'twowords':
+    case 'threewords':
+      return { art: phraseArt(value), label: value };
     case 'food':
     case 'weather':
     case 'nature':

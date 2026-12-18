@@ -342,6 +342,8 @@ export function lessonIcon(id) {
       group(138, 100, 0.72, crayons('Yellow'), 19),
     animals: () => animal('Cat'),
     vehicles: () => vehicle('Bus'),
+    twowords: () => phraseArt('Red apple'),
+    threewords: () => phraseArt('One yellow duck'),
     food: () => foodArt('Strawberry'),
     feelings: () => feelingArt('Happy'),
     geometry: () =>

@@ -21,6 +21,8 @@ export const cards = [
   ['colors', 'Colors', '#e995b0', 'Find this color near you.'],
   ['animals', 'Animals', '#f7a755', 'What sound might it make?'],
   ['vehicles', 'Vehicles', '#69bfb6', 'Where can it travel?'],
+  ['twowords', 'Two words', '#f4a680', 'Listen, then say both words together.'],
+  ['threewords', 'Three words', '#8dcbbc', 'Listen, then say the whole phrase.'],
   ['food', 'Food', '#ee9e90', 'How might it taste?'],
   ['feelings', 'Feelings', '#f6b860', 'Can you make this face?'],
   ['geometry', 'Shapes', '#929add', 'Find this shape in the room.'],

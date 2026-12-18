@@ -16,7 +16,7 @@ p=root/'index.html';s=p.read_text();assert s.count('__DOT_BRIGADE_MODULE__')==1
 speech = {
     emit('games/'+pack+'.mp3'): json.loads(Path('games/'+pack+'.json').read_text())
     for pack in ('playground-en', 'explore-en', 'reading-en', 'activities-en',
-                 'vocabulary-en', 'everyday-en', 'pairs-en', 'math-en', 'find-en')
+                 'vocabulary-en', 'everyday-en', 'pairs-en', 'math-en', 'find-en', 'phrases-en')
 }
 playground = emit_bytes('\n'.join([
     Path('games/playground.js').read_text(),

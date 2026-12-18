@@ -7,7 +7,7 @@ const base = 'http://127.0.0.1:8765/';
 const kids = ['games/playground.js','games/learn.js'].flatMap(file =>
   [...fs.readFileSync(file,'utf8').matchAll(/export const (toys|cards|littleGames) = \[([\s\S]*?)\]\.map/g)]
     .flatMap(m=>[...m[2].matchAll(/\['(\w+)', '([^']+)'/g)].map(([,id,name])=>({id,name,kid:true,category:{toys:'Free play',cards:'Learning cards',littleGames:'Little games'}[m[1]]}))));
-if (kids.length!==36) throw Error('Review Playground catalogue');
+if (kids.length!==require('../seo/kids.json').length) throw Error('Review Playground catalogue');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||undefined});
  const game=await browser.newPage({viewport:{width:420,height:720},serviceWorkers:'block',colorScheme:'light'});
