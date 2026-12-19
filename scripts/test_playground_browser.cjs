@@ -114,8 +114,16 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   }
   // Speech tests use the real decoded MP3 from the service worker, even with no system voices.
   const extra = require('../games/learn-cards.json');
+  const expanded = require('../games/extra-cards.json');
+  const originalSizes = Object.fromEntries(Object.entries(extra).map(([k,v])=>[k,Object.keys(v).length]));
+  for (const [id, items] of Object.entries(expanded)) {
+    if (id === 'colors') Object.assign(extra.colors,items);
+    else if (Array.isArray(items)) extra[id].push(...items);
+    else extra[id].push(...Object.keys(items).map(key=>['opposites','rhymes'].includes(id)?key.split(' / '):key));
+  }
   const activities = { ...require('../games/activities-en.json'), ...require('../games/find-en.json') };
   const timings = {
+    ...Object.assign({}, ...['world','things','people','count','minus','words','space'].map(id=>require('../games/more-'+id+'.json'))),
     ...require('../games/playground-en.json'),
     ...require('../games/explore-en.json'),
     ...require('../games/reading-en.json'),
@@ -198,28 +206,28 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   await verifyVoice('Cat');
   await exitLesson();
   for (const [id, count, width, height] of [
-    ['numbers', 21, 320, 568],
-    ['colors', 16, 1440, 900],
-    ['vehicles', 16, 844, 390],
-    ['animals', 24, 390, 844],
-    ['twowords', 30, 320, 568],
-    ['threewords', 18, 568, 320],
-    ['food', 20, 390, 844],
-    ['feelings', 12, 320, 568],
-    ['geometry', 15, 1440, 900],
-    ['positions', 12, 568, 320],
+    ['numbers', 50, 320, 568],
+    ['colors', 50, 1440, 900],
+    ['vehicles', 50, 844, 390],
+    ['animals', 50, 390, 844],
+    ['twowords', 50, 320, 568],
+    ['threewords', 50, 568, 320],
+    ['food', 50, 390, 844],
+    ['feelings', 50, 320, 568],
+    ['geometry', 50, 1440, 900],
+    ['positions', 50, 568, 320],
     ['letters', 52, 390, 844],
-    ['rhymes', 20, 320, 568],
-    ['teens', 20, 568, 320],
-    ['adding', 20, 320, 568],
-    ['weather', 8, 320, 568],
-    ['nature', 10, 390, 844],
-    ['clothes', 10, 844, 390],
-    ['home', 10, 390, 844],
-    ['music', 8, 568, 320],
-    ['body', 8, 1440, 900],
-    ['opposites', 10, 320, 568],
-    ['subtract', 10, 568, 320],
+    ['rhymes', 50, 320, 568],
+    ['teens', 50, 568, 320],
+    ['adding', 50, 320, 568],
+    ['weather', 50, 320, 568],
+    ['nature', 50, 390, 844],
+    ['clothes', 50, 844, 390],
+    ['home', 50, 390, 844],
+    ['music', 50, 568, 320],
+    ['body', 50, 1440, 900],
+    ['opposites', 50, 320, 568],
+    ['subtract', 50, 568, 320],
   ]) {
     await p.setViewportSize({ width, height });
     await openLesson(id);
@@ -229,7 +237,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
       const label = await word.innerText();
       visited.add(label);
       // Find It picks at random. Check every possible request while visiting the decks.
-      if (['animals', 'vehicles', 'food', 'geometry', 'colors', 'numbers'].includes(id)) {
+      if (['animals', 'vehicles', 'food', 'geometry', 'colors', 'numbers'].includes(id) && (id==='numbers'? i<20||label==='Zero': i<originalSizes[id])) {
         const prefix = id === 'colors' || id === 'numbers' ? 'Find ' : 'Find the ';
         assert(activities[prefix + label], 'Missing whole prompt for ' + label);
       }
@@ -264,7 +272,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
         await verifyVoice(revealed);
       } else {
         if (id === 'numbers') {
-          const n = i === 20 ? 0 : i + 1;
+          const n = i === 49 ? 0 : i + 1;
           assert.equal(await listen.locator('.picture text').textContent(), String(n));
           assert.equal(await listen.locator('.picture g').count(), n);
         }
@@ -298,7 +306,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
     assert.equal(await word.innerText(), [...visited].at(-1));
     await exitLesson();
   }
-  assert.equal(extra.daily.length, 42);
+  assert.equal(extra.daily.length, 50);
   for (const [n, id] of ['dailyone', 'dailytwo', 'daily'].entries()) {
     await openLesson(id);
     const lines = toy.locator('.daily-lines button');
@@ -447,7 +455,7 @@ assert(['localhost', '127.0.0.1'].includes(new URL(url).hostname));
   assert.deepEqual(errors, []);
   await browser.close();
   console.log(
-    'PASS: offline first launch, 370 spoken cards and 126 Daily talk prompts, full screen and temporary PIN, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
+    'PASS: offline first launch, 1,102 spoken cards and 150 Daily Talk prompts, full screen and temporary PIN, 4 little games, 12 Playground toys, gestures, keyboard, sound preference, themes, deep links, original puzzle shelf.',
   );
 })().catch((error) => {
   console.error(error);

@@ -476,6 +476,11 @@ function geometryArt(word) {
   }
 }
 function counters(n) {
+  if (n > 30) {
+    return artText(100, 45, 54, n) + Array.from({length: n}, (_, i) =>
+      oval(16 + (i % 10) * 18 + (i % 10 >= 5 ? 6 : 0), 62 + Math.floor(i / 10) * 20, 7.3, 7.3,
+        ['#6482d8','#da6273','#36a57c'][Math.floor(i / 10) % 3])).join('');
+  }
   if (n > 20) {
     let art = artText(100, 50, 62, n);
     for (let i = 0; i < 30; i++) {
@@ -505,6 +510,15 @@ function sumArt([a, b], revealed) {
     [-1, 1],
   ];
   function pile(count, x, color) {
+    if (!count) return revealed ? '' : box(x-42,30,84,120,18,'#ffffff99') + artText(x,105,43,'0');
+    if (count > 5 || (revealed && Math.max(a,b)>5)) {
+      return (revealed ? '' : box(x-42,30,84,120,18,'#ffffff99')) +
+        Array.from({length:count}, (_,i) => {
+          const cx = revealed ? 100 + (i-(count-1)/2)*19 : x + (i%2-.5)*34;
+          const cy = revealed ? (x<100 ? 64 : 116) : 90 + (Math.floor(i/2)-(Math.ceil(count/2)-1)/2)*23;
+          return oval(cx,cy,9,9,color);
+        }).join('');
+    }
     return (
       (revealed ? '' : box(x - 42, 30, 84, 120, 18, '#ffffff99')) +
       Array.from({ length: count }, (_, i) => {
@@ -541,9 +555,22 @@ function phraseArt(label) {
 }
 function extraCard(id, i, revealed = false, level = 0) {
   const value = moreCards[id][i];
+  const keyName = Array.isArray(value) ? value.join(' / ') : value;
+  const code = additions[id]?.[keyName];
+  if (typeof code === 'string') {
+    const pair = id === 'rhymes' || id === 'opposites';
+    return {
+      label: pair ? value.join(' · ') : value,
+      art: extraScene(code),
+      key: keyName,
+      spoken: pair ? value.join(id === 'rhymes' ? ' rhymes with ' : ' and ') : value,
+    };
+  }
+  if (id === 'geometry' && code !== undefined) return {label:value,art:moreShapes(code)};
+  if (id === 'positions' && code) return {label:value,art:positionScene(code)};
   switch (id) {
     case 'daily':
-      return { label: value[level], key: 'daily/' + value[level], art: routineArt(value[0]) };
+      return { label: value[level], key: 'daily/' + value[level], art: value[4] ? extraScene(value[4]) : routineArt(value[0]) };
     case 'twowords':
     case 'threewords':
       return { art: phraseArt(value), label: value };

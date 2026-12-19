@@ -16,11 +16,14 @@ p=root/'index.html';s=p.read_text();assert s.count('__DOT_BRIGADE_MODULE__')==1
 speech = {
     emit('games/'+pack+'.mp3'): json.loads(Path('games/'+pack+'.json').read_text())
     for pack in ('playground-en', 'explore-en', 'reading-en', 'activities-en',
-                 'vocabulary-en', 'everyday-en', 'pairs-en', 'math-en', 'find-en', 'phrases-en', 'daily-en')
+                 'vocabulary-en', 'everyday-en', 'pairs-en', 'math-en', 'find-en', 'phrases-en', 'daily-en',
+                 'more-world', 'more-things', 'more-people', 'more-count', 'more-minus', 'more-words', 'more-space')
 }
 playground = emit_bytes('\n'.join([
     Path('games/playground.js').read_text(),
-    Path('games/learn-art.js').read_text().replace('__LEARN_CARDS__', Path('games/learn-cards.json').read_text()),
+    Path('games/learn-art.js').read_text().replace('__LEARN_CARDS__', Path('games/learn-cards.json').read_text()).replace(
+        '__EXTRA_CARDS__', Path('games/extra-cards.json').read_text()),
+    Path('games/learn-extra.js').read_text(),
     Path('games/learn-more.js').read_text(),
     Path('games/learn-world.js').read_text(),
     Path('games/learn.js').read_text().replace('__SPEECH_PACKS__', json.dumps(speech, separators=(',', ':')))

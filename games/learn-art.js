@@ -1,5 +1,16 @@
 // Original picture-book illustrations. Only fixed vocabulary and drawing constants enter the SVG.
 const moreCards = __LEARN_CARDS__;
+const additions = __EXTRA_CARDS__;
+// Keep the matching game's original, clearly distinguishable choices and voice cues.
+const findPools = ['animals','vehicles','colors','numbers','food','geometry'].map(id =>
+  id === 'colors' ? Object.keys(moreCards.colors) : moreCards[id].slice());
+for (const [id, items] of Object.entries(additions)) {
+  if (id === 'colors') Object.assign(moreCards.colors, items);
+  else if (Array.isArray(items)) moreCards[id].push(...items);
+  else if (id === 'rhymes' || id === 'opposites') moreCards[id].push(...Object.keys(items).map(key => key.split(' / ')));
+  else moreCards[id].push(...Object.keys(items));
+}
+moreCards.numbers.push(...moreCards.numbers.splice(moreCards.numbers.indexOf('Zero'),1));
 const paints = moreCards.colors;
 const decks = {
   numbers: moreCards.numbers,
@@ -300,6 +311,10 @@ function numeral(n) {
   return (
     digit +
     Array.from({ length: n }, (_, i) => {
+      if (n > 20) {
+        const col = i % 10;
+        return group(15 + col * 18 + (col >= 5 ? 7 : 0), 86 + Math.floor(i / 10) * 20, .105, apple);
+      }
       const row = Math.floor(i / 5);
       const count = Math.min(n - row * 5, 5);
       return group(
@@ -312,6 +327,8 @@ function numeral(n) {
   );
 }
 function picture(word) {
+  const icon = additions.animals[word] || additions.vehicles[word];
+  if (icon) return extraScene(icon);
   if (decks.animals.includes(word)) return extrasArt(word) || worldArt(word) || animal(word);
   if (decks.vehicles.includes(word)) return extrasArt(word) || worldArt(word) || vehicle(word);
   if (decks.colors.includes(word)) return crayons(word);

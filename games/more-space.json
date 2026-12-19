@@ -1,0 +1,290 @@
+{
+  "Ball in the box": [
+    0.1,
+    1.47525
+  ],
+  "Ball on the box": [
+    1.77525,
+    1.47471
+  ],
+  "Ball under the box": [
+    3.44996,
+    1.6235
+  ],
+  "Ball above the box": [
+    5.27346,
+    1.68562
+  ],
+  "Ball beside the box": [
+    7.15908,
+    1.73708
+  ],
+  "Ball between the boxes": [
+    9.09617,
+    1.89263
+  ],
+  "Ball behind the box": [
+    11.18879,
+    1.75417
+  ],
+  "Ball near the box": [
+    13.14296,
+    1.60587
+  ],
+  "Ball far from the box": [
+    14.94883,
+    1.82583
+  ],
+  "Ball in front of the box": [
+    16.97467,
+    1.81275
+  ],
+  "Bear in the box": [
+    18.98742,
+    1.39842
+  ],
+  "Bear on the box": [
+    20.58583,
+    1.40613
+  ],
+  "Bear under the box": [
+    22.19196,
+    1.51954
+  ],
+  "Bear above the box": [
+    23.9115,
+    1.60038
+  ],
+  "Bear beside the box": [
+    25.71187,
+    1.66208
+  ],
+  "Bear between the boxes": [
+    27.57396,
+    1.81358
+  ],
+  "Bear behind the box": [
+    29.58754,
+    1.63771
+  ],
+  "Bear near the box": [
+    31.42525,
+    1.51417
+  ],
+  "Bear far from the box": [
+    33.13942,
+    1.76221
+  ],
+  "Bear in front of the box": [
+    35.10162,
+    1.75588
+  ],
+  "Cat in the box": [
+    37.0575,
+    1.39508
+  ],
+  "Cat on the box": [
+    38.65258,
+    1.39213
+  ],
+  "Cat under the box": [
+    40.24471,
+    1.49246
+  ],
+  "Cat above the box": [
+    41.93717,
+    1.54929
+  ],
+  "Cat beside the box": [
+    43.68646,
+    1.69613
+  ],
+  "Cat between the boxes": [
+    45.58258,
+    1.80358
+  ],
+  "Cat behind the box": [
+    47.58617,
+    1.66792
+  ],
+  "Cat near the box": [
+    49.45408,
+    1.48729
+  ],
+  "Cat far from the box": [
+    51.14137,
+    1.76604
+  ],
+  "Car in the box": [
+    53.10742,
+    1.44558
+  ],
+  "Car on the box": [
+    54.753,
+    1.4445
+  ],
+  "Car under the box": [
+    56.3975,
+    1.54421
+  ],
+  "Car above the box": [
+    58.14171,
+    1.62896
+  ],
+  "Car beside the box": [
+    59.97067,
+    1.73092
+  ],
+  "Car between the boxes": [
+    61.90158,
+    1.87596
+  ],
+  "Car behind the box": [
+    63.97754,
+    1.70567
+  ],
+  "Car near the box": [
+    65.88321,
+    1.54279
+  ],
+  "Car far from the box": [
+    67.626,
+    1.79467
+  ],
+  "Arch": [
+    69.62067,
+    0.94729
+  ],
+  "Arrow": [
+    70.76796,
+    0.94908
+  ],
+  "Cross": [
+    71.91704,
+    0.96604
+  ],
+  "X shape": [
+    73.08308,
+    1.06671
+  ],
+  "Right triangle": [
+    74.34979,
+    1.35912
+  ],
+  "Parallelogram": [
+    75.90892,
+    1.30975
+  ],
+  "Heptagon": [
+    77.41867,
+    1.17208
+  ],
+  "Nonagon": [
+    78.79075,
+    1.209
+  ],
+  "Decagon": [
+    80.19975,
+    1.16813
+  ],
+  "Quarter circle": [
+    81.56788,
+    1.30346
+  ],
+  "Half oval": [
+    83.07133,
+    1.13225
+  ],
+  "Spiral": [
+    84.40358,
+    1.08258
+  ],
+  "Zigzag": [
+    85.68617,
+    1.06796
+  ],
+  "Wave": [
+    86.95413,
+    0.94158
+  ],
+  "Straight line": [
+    88.09571,
+    1.15692
+  ],
+  "Curved line": [
+    89.45262,
+    1.14154
+  ],
+  "Dotted line": [
+    90.79417,
+    1.21021
+  ],
+  "Cube": [
+    92.20437,
+    0.96817
+  ],
+  "Sphere": [
+    93.37254,
+    0.92371
+  ],
+  "Cone": [
+    94.49625,
+    0.91292
+  ],
+  "Cylinder": [
+    95.60917,
+    1.05142
+  ],
+  "Pyramid": [
+    96.86058,
+    1.03204
+  ],
+  "Rectangular prism": [
+    98.09262,
+    1.64992
+  ],
+  "Triangular prism": [
+    99.94254,
+    1.62846
+  ],
+  "Red circle": [
+    101.771,
+    1.22404
+  ],
+  "Blue square": [
+    103.19504,
+    1.14804
+  ],
+  "Green triangle": [
+    104.54308,
+    1.4295
+  ],
+  "Yellow star": [
+    106.17258,
+    1.23638
+  ],
+  "Pink heart": [
+    107.60896,
+    1.15896
+  ],
+  "Purple diamond": [
+    108.96792,
+    1.39679
+  ],
+  "Two circles": [
+    110.56471,
+    1.25463
+  ],
+  "Three squares": [
+    112.01933,
+    1.26921
+  ],
+  "Four triangles": [
+    113.48854,
+    1.45496
+  ],
+  "Five stars": [
+    115.1435,
+    1.29833
+  ]
+}
