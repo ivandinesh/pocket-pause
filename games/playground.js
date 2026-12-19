@@ -291,6 +291,7 @@ export function start(canvas, id, getAudio) {
     game,
     cursor,
     lastNote = -1;
+  let calm=false;
   const world = {
     ...paint,
     id,
@@ -298,7 +299,7 @@ export function start(canvas, id, getAudio) {
     h: 0,
     time: 0,
     get calm() {
-      return motion.matches;
+      return motion.matches || calm;
     },
     note,
     pop,
@@ -482,6 +483,9 @@ export function start(canvas, id, getAudio) {
   return {
     reset,
     silence,
+    get calm(){return world.calm;},
+    toggleCalm(){calm=!calm;wake();return world.calm;},
+    undo(){game.undo?.();wake();},
     stop() {
       observer.disconnect();
       events.abort();
@@ -718,13 +722,24 @@ function drawGame(g) {
     }
   }
   sample();
+  let previous=null;
   return {
+    undo(){
+      if(!previous)return;
+      brush.clearRect(0,0,g.w,g.h);
+      brush.drawImage(previous,0,0,g.w,g.h);
+      previous=null;
+    },
     tap(p, prev) {
       if (!started) {
         brush.clearRect(0, 0, g.w, g.h);
         started = true;
       }
       if (!prev) {
+        previous ??= document.createElement('canvas');
+        previous.width=inkLayer.width;
+        previous.height=inkLayer.height;
+        previous.getContext('2d').drawImage(inkLayer,0,0);
         hue += 35;
         g.note(pick(scale));
       }

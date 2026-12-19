@@ -14,8 +14,9 @@ for(const [width,height]of [[1440,900],[1280,720],[1920,1080],[1024,768],[768,10
    assert(data.rect.x>=-2&&data.rect.x+data.rect.w<=width+2,`board horizontal overflow ${JSON.stringify(data)}`);
    assert(data.scrollW<=width+2,`page horizontal overflow ${JSON.stringify(data)}`);
    assert(data.canvas.every(c=>c.w>0&&c.h>0),`blank canvas ${JSON.stringify(data)}`);
+   if(data.wide)assert(data.rect.y>=-2&&data.rect.y+data.rect.h<=height+2,'board vertical overflow '+JSON.stringify(data));
    if(data.wide)assert(data.scrollH<=height+2,`desktop controls require scrolling ${JSON.stringify(data)}`);
-   assert.equal(data.wide,!['antTap','dotBrigade'].includes(g.id)&&width>=1024&&height>=600);assert.equal(data.children,data.wide?1:0);
+   assert.equal(data.wide,!['antTap','dotBrigade'].includes(g.id)&&((width>=1024&&height>=600)||(width>=540&&height<600&&width>height)));assert.equal(data.children,data.wide?1:0);
    if(['antsApart','pac','sudoku','merge'].includes(g.id)&&data.wide){const ratio={antsApart:1.5,pac:15/19,sudoku:1,merge:1}[g.id];assert(Math.abs(data.rect.w/data.rect.h-ratio)<.025,`aspect ratio ${JSON.stringify(data)}`);}
    if((width===1440||width===390)&&['antsApart','sudoku','words','tetris','pictureGrid','wordGuess','dotBrigade'].includes(g.id))await p.screenshot({path:folder+`/${g.id}-${width}-${theme}.png`,fullPage:true});
    await p.locator('#'+g.id+'Page .back-button').first().click();

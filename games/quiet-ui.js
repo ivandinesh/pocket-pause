@@ -59,6 +59,76 @@ globalThis.DoPopQuietMount=function(id,pack,spec,env){
   if(group>=0){const x=i%c.w,y=Math.floor(i/c.w),v=id==='fourRegions'?c.regions:state.values;
    b.style.borderTopColor=y>0&&v[i-c.w]===group?'transparent':'';b.style.borderBottomColor=y<c.h-1&&v[i+c.w]===group?'transparent':'';b.style.borderLeftColor=x>0&&v[i-1]===group?'transparent':'';b.style.borderRightColor=x<c.w-1&&v[i+1]===group?'transparent':'';}
  }
+ // Mark diagonals that still connect their two endpoints if removed.
+ function cycleEdges(values,n){
+  const graph=new Map(),edges=[];
+  function link(a,b,i){
+   if(!graph.has(a))graph.set(a,[]);
+   graph.get(a).push([b,i]);
+  }
+  values.forEach((v,i)=>{
+   if(v<0)return;
+   const top=i+Math.floor(i/n),a=top+v,b=top+n+2-v;
+   edges.push([a,b,i]);link(a,b,i);link(b,a,i);
+  });
+  const result=new Set();
+  for(const [a,b,i] of edges){
+   const seen=new Set([a]);
+   for(const node of seen)for(const [next,k] of graph.get(node))if(k!==i)seen.add(next);
+   if(seen.has(b))result.add(i);
+  }
+  return result;
+ }
+ function assistGrid(g,c,v){
+  const cells=[...g.querySelectorAll('[data-cell]')],n=c.w;
+  function highlight(indices){
+   for(const b of cells)b.classList.toggle('quiet-guide',indices.includes(+b.dataset.cell));
+  }
+  if(id==='slant'){
+   const cycle=cycleEdges(v,n);
+   for(const i of cycle)cells[i].classList.add('quiet-cycle');
+  }
+  if(id==='pegSolitaire'&&selected>=0){
+   const jumps=cells.flatMap((_,i)=>C.edit(id,state,c,{type:'jump',a:selected,b:i})!==state?[i]:[]);
+   highlight(jumps);
+  }
+  if(id==='tents'||id==='tracks'){
+   const filled=id==='tracks'?new Set(C.edges(n,c.h).flatMap((e,i)=>v[i]?e:[])):new Set(v.flatMap((val,i)=>val===1?[i]:[]));
+   for(const el of g.querySelectorAll('.quiet-clue[data-axis]')){
+    const col=el.dataset.axis==='column',k=Number(el.dataset.index);
+    const used=[...filled].filter(i=>(col?i%n:Math.floor(i/n))===k).length;
+    const remaining=(col?c.cols:c.rows)[k]-used;
+    el.dataset.count=remaining<0?'over':remaining===0?'done':'open';
+    if(remaining<=0)el.textContent+=remaining?' !':' ✓';
+    el.setAttribute('aria-label',el.getAttribute('aria-label')+', '+used+' placed');
+   }
+  }
+  if(id==='skyline'){
+   for(const el of g.querySelectorAll('.quiet-clue[data-axis]')){
+    const col=el.dataset.axis==='column',k=+el.dataset.index;
+    const ray=Array.from({length:n},(_,i)=>col?i*n+k:k*n+i);
+    if(el.dataset.reverse==='true')ray.reverse();
+    el.tabIndex=0;
+    el.onpointerdown=el.onfocus=()=>{
+     let height=0;
+     highlight(ray.filter(i=>{if(v[i]<=height)return false;height=v[i];return true;}));
+    };
+    el.onpointerup=el.onpointerleave=el.onblur=el.onpointercancel=()=>highlight([]);
+   }
+  }
+  if(!['flipLights','magnets','symmetryIslands'].includes(id))return;
+  cells.forEach((b,i)=>{
+   b.onpointerdown=b.onfocus=()=>{
+    if(id==='flipLights')highlight([i,...C.neighbors(i,n,c.h)]);
+    if(id==='magnets')highlight(c.pairs.find(pair=>pair.includes(i))||[]);
+    if(id==='symmetryIslands'&&choice>=0){
+     const [a,d]=c.centers[choice],x=a-i%n,y=d-Math.floor(i/n);
+     highlight(x>=0&&x<n&&y>=0&&y<c.h?[i,y*n+x]:[i]);
+    }
+   };
+   b.onblur=b.onpointerleave=b.onpointercancel=()=>highlight([]);
+  });
+ }
  function renderCells(){
   const c=cfg(),v=state.values,n=c.w,outer=['tents','skyline','magnets','tracks'].includes(id),g=grid(outer?n+2:n,outer?c.h+2:c.h,outer);
   if(outer){g.style.gridTemplateColumns='30px repeat('+n+',minmax(0,1fr)) 30px';g.style.gridTemplateRows='30px repeat('+c.h+',minmax(0,1fr)) 30px';}
@@ -69,7 +139,12 @@ globalThis.DoPopQuietMount=function(id,pack,spec,env){
   };
   const magnetCells=id==='magnets'?C.magnetValues(v,c):null;
   for(let y=outer?-1:0;y<(outer?c.h+1:c.h);y++)for(let x=outer?-1:0;x<(outer?n+1:n);x++){
-   if(x<0||x>=n||y<0||y>=c.h){const value=clue(x,y),el=text('span','quiet-clue',value===-1?'':value);if(value!=='')el.setAttribute('aria-label',(y<0?'Column '+(x+1)+', from top':y===c.h?'Column '+(x+1)+', from bottom':'Row '+(y+1)+(x<0?', from left':', from right'))+', clue '+value);g.append(el);continue;}
+   if(x<0||x>=n||y<0||y>=c.h){const value=clue(x,y),el=text('span','quiet-clue',value===-1?'':value);if(value!==''&&value!==-1){
+    el.dataset.axis=y<0||y===c.h?'column':'row';
+    el.dataset.index=y<0||y===c.h?x:y;
+    el.dataset.reverse=String(x===n||y===c.h);
+   }
+   if(value!=='')el.setAttribute('aria-label',(y<0?'Column '+(x+1)+', from top':y===c.h?'Column '+(x+1)+', from bottom':'Row '+(y+1)+(x<0?', from left':', from right'))+', clue '+value);g.append(el);continue;}
    const i=y*n+x,idx=id==='magnets'?c.pairs.findIndex(p=>p.includes(i)):i,value=id==='magnets'?magnetCells[i]:v[i];
    let label=cellName(i),b=cell(i,label,()=>{if(suppressClick){suppressClick=false;return;}handleCell(idx);});
    if(id==='magnets')b.onclick=()=>handleCell(idx);
@@ -104,6 +179,7 @@ globalThis.DoPopQuietMount=function(id,pack,spec,env){
    }else if(id==='tracks'){if(i===c.a||i===c.b)b.append(text('span','quiet-endpoint',i===c.a?'A':'B'));else b.textContent='·';b.setAttribute('aria-label',label+(i===c.a?', start A':i===c.b?', finish B':''));}
    g.append(b);
   }
+  assistGrid(g,c,v);
   if(id==='slant'){
    const layer=document.createElement('div');layer.className='quiet-vertices';c.clues.forEach((v,i)=>{if(v<0)return;const el=text('span','quiet-vertex',v);el.style.left=(i%(n+1))/n*100+'%';el.style.top=Math.floor(i/(n+1))/c.h*100+'%';el.setAttribute('aria-label','Vertex '+(i+1)+', '+v+' lines');layer.append(el);});board.append(layer);
   }
@@ -115,14 +191,33 @@ globalThis.DoPopQuietMount=function(id,pack,spec,env){
   }
  }
  function rays(){
-  const c=cfg(),n=c.w,g=grid(n+2,n+2,true),seen=new Map();g.style.gridTemplateColumns='30px repeat('+n+',minmax(0,1fr)) 30px';g.style.gridTemplateRows='30px repeat('+n+',minmax(0,1fr)) 30px';
+  const c=cfg(),n=c.w,g=grid(n+2,n+2,true),seen=new Map();g.style.gridTemplateColumns=g.style.gridTemplateRows='min(44px,14%) repeat('+n+',minmax(0,1fr)) min(44px,14%)';
   for(const p of state.probes){const value=c.signature[p],label=typeof value==='number'?String(Math.min(p,value)+1):value==='H'?'●':'↩';seen.set(p,label);if(typeof value==='number')seen.set(value,label);}
   for(let y=-1;y<=n;y++)for(let x=-1;x<=n;x++){
    if((x===-1||x===n)&&(y===-1||y===n)){g.append(text('span','',''));continue;}
-   if(x===-1||x===n||y===-1||y===n){const p=y===-1?x:x===n?n+y:y===n?2*n+x:3*n+y,b=button('Probe '+(p+1)+(seen.has(p)?', result '+seen.get(p):''),()=>act({type:'probe',i:p}),'quiet-probe');b.dataset.probe=p;b.textContent=seen.get(p)||'·';g.append(b);continue;}
+   if(x===-1||x===n||y===-1||y===n){const p=y===-1?x:x===n?n+y:y===n?2*n+x:3*n+y,b=button('Probe '+(p+1)+(seen.has(p)?', result '+seen.get(p):''),()=>act({type:'probe',i:p}),'quiet-probe');b.dataset.probe=p;b.textContent=seen.get(p)||(y===-1?'↓':x===n?'←':y===n?'↑':'→');g.append(b);continue;}
    const i=y*n+x,b=cell(i,cellName(i)+', '+(state.values[i]?'guessed dot':'unmarked'),()=>handleCell(i));b.dataset.state=state.values[i];b.innerHTML='<span class="quiet-dot" aria-hidden="true"></span>';g.append(b);
   }
   const check=tool('Check hidden dot arrangement','Check',()=>{act({type:'check'});if(!C.solved(id,state,cfg())){note='That arrangement gives different observations. Keep exploring.';render();}});check.disabled=state.values.filter(Boolean).length!==c.balls;
+ }
+ let slow=false;
+ function instruction(c){
+  if(id==='cageSums'&&selected>=0){
+   const cage=c.cages.find(group=>group.cells.includes(selected));
+   if(cage)return 'Cage target '+cage.target+' '+cage.op+' · '+cage.cells.length+' squares';
+  }
+  if(id==='greaterGrid'&&level===1)return 'The narrow end points to the smaller number. For example, 3 > 1.';
+  if(id==='skyline'&&selected>=0)return 'Hold an edge clue to highlight the visible towers you’ve placed.';
+  if(id==='dominoPairs'&&state.moves){
+   const used=new Set();
+   state.values.forEach((other,i)=>{if(other>i)used.add([c.numbers[i],c.numbers[other]].sort().join('–'));});
+   const remaining=[];
+   for(let a=0;a<=c.max;a++)for(let b=a;b<=c.max;b++)if(!used.has(a+'–'+b))remaining.push(a+'–'+b);
+   return remaining.length?'Remaining pairs · '+remaining.join('  '):spec.instruction;
+  }
+  if(id==='slant'&&board.querySelector('.quiet-cycle'))return 'The highlighted diagonals form a loop.';
+  if(id==='pegSolitaire'&&selected>=0&&!board.querySelector('.quiet-guide'))return 'No jump from this peg. Choose another or undo.';
+  return spec.instruction;
  }
  function render(){
   const c=cfg(),focus=document.activeElement?.closest('[data-cell]')?.dataset.cell;
@@ -134,13 +229,17 @@ globalThis.DoPopQuietMount=function(id,pack,spec,env){
   if(id==='symmetryIslands'){c.centers.forEach((_,k)=>{const b=tool('Assign to center '+(k+1)+', row '+(c.centers[k][1]/2+1)+', column '+(c.centers[k][0]/2+1),'● '+(k+1),()=>{choice=k;render();});b.setAttribute('aria-pressed',String(choice===k));});const erase=tool('Clear assigned cells','Clear',()=>{choice=-1;render();});erase.setAttribute('aria-pressed',String(choice===-1));}
   if(id==='fourRegions')palette();
   if(id==='dotSweep'){const b=tool('Toggle reveal or mark mode',mark?'Mark ◇':'Reveal',()=>{mark=!mark;render();});b.setAttribute('aria-pressed',String(mark));}
-  const won=C.solved(id,state,c),intro=spec.instruction;
+  if(id==='memoryPairs'){
+   const b=tool('Longer card preview','Extra time',()=>{slow=!slow;render();});
+   b.setAttribute('aria-pressed',String(slow));
+  }
+  const won=C.solved(id,state,c),intro=instruction(c);
   noteEl.textContent=storageFailed?'Progress could not be saved. Export a backup before closing.':note||(won?'Complete'+(state.assisted?' · with a hint':'')+(best!==null&&id==='memoryPairs'?' · best '+best+' pairs tried':'')+'.':state.failed?'A hidden dot. Undo or retry whenever you’re ready.':intro);
   q('[data-quiet-next]').hidden=!won||level>=pack.length;q('[data-quiet-undo]').disabled=!history.length;q('[data-quiet-hint]').disabled=won;
   for(const b of board.querySelectorAll('button'))if(won)b.disabled=true;
   if(focus!==undefined&&active())focusCell(+focus);
   clearTimeout(timer);timer=null;
-  if(id==='memoryPairs'&&state.open.length===2&&active())timer=setTimeout(()=>{timer=null;if(active())act({type:'settle'},false);},850);
+  if(id==='memoryPairs'&&state.open.length===2&&active())timer=setTimeout(()=>{timer=null;if(active())act({type:'settle'},false);},slow?1900:850);
  }
  function dialog(title,paragraphs,confirm){
   const d=document.createElement('dialog');d.append(text('h2','',title));for(const p of paragraphs)d.append(text('p','',p));
@@ -171,7 +270,15 @@ globalThis.DoPopQuietMount=function(id,pack,spec,env){
   if(e.key==='Escape'){selected=-1;drag=null;render();}
  });
  board.addEventListener('pointerdown',e=>{if(!active()||!['rectangles','dominoPairs','tracks'].includes(id))return;const b=e.target.closest('[data-cell]');if(b)drag={a:+b.dataset.cell,b:+b.dataset.cell,id:e.pointerId};});
- board.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]');if(b&&board.contains(b)){drag.b=+b.dataset.cell;if(id==='rectangles')for(const cell of board.querySelectorAll('[data-cell]')){const i=+cell.dataset.cell,c=cfg(),x=i%c.w,y=Math.floor(i/c.w);cell.dataset.preview=String(x>=Math.min(drag.a%c.w,drag.b%c.w)&&x<=Math.max(drag.a%c.w,drag.b%c.w)&&y>=Math.min(Math.floor(drag.a/c.w),Math.floor(drag.b/c.w))&&y<=Math.max(Math.floor(drag.a/c.w),Math.floor(drag.b/c.w)));}}});
+ board.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const b=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]');if(b&&board.contains(b)){drag.b=+b.dataset.cell;if(id==='rectangles'){
+   const active=[...board.querySelectorAll('[data-cell]')].filter(cell=>{
+    const i=+cell.dataset.cell,n=cfg().w,x=i%n,y=Math.floor(i/n);
+    return x>=Math.min(drag.a%n,drag.b%n)&&x<=Math.max(drag.a%n,drag.b%n)&&y>=Math.min(Math.floor(drag.a/n),Math.floor(drag.b/n))&&y<=Math.max(Math.floor(drag.a/n),Math.floor(drag.b/n));
+   });
+   const clues=cfg().clues.filter(([pos])=>active.some(b=>+b.dataset.cell===pos));
+   noteEl.textContent=active.length+' squares · '+clues.length+(clues.length===1?' clue, target '+clues[0][1]:' clues');
+   for(const cell of board.querySelectorAll('[data-cell]'))cell.dataset.preview=String(active.includes(cell));
+  }}});
  board.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.a===d.b)return;suppressClick=true;selected=-1;if(id==='rectangles')act({type:'rectangle',a:d.a,b:d.b});if(id==='dominoPairs')act({type:'pair',a:d.a,b:d.b});if(id==='tracks'){const edge=C.edges(cfg().w,cfg().h).findIndex(([a,b])=>a===d.a&&b===d.b||a===d.b&&b===d.a);if(edge>=0)act({type:'edge',i:edge});}render();setTimeout(()=>suppressClick=false,0);});
  board.addEventListener('pointercancel',()=>{drag=null;render();});
  document.addEventListener('visibilitychange',()=>{clearTimeout(timer);timer=null;if(active())render();});

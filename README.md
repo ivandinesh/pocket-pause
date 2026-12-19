@@ -506,3 +506,19 @@ Binary Grid and Sightline also resume their solved-board progression delay after
 ## Search and game discovery
 
 The production sitemap includes Home, the game and kids directories, seven game collections, 42 puzzle and arcade guides and 41 Playground guides. Collection titles and links live in `seo/collections.json`. The kids guides in `seo/kids.json` open the existing Playground activities. These routes share the app's analytics opt-out. See [search reporting and release checks](docs/SEARCH_REPORTING.md) for dashboard setup and preview generation.
+
+### Collection controls and palettes
+
+The Home filters reuse the original tiles. Recent keeps the last six games and
+the star opens a Favorites checklist. These lists and the optional Continue
+position for each learning deck stay on this browser, separate from exported
+game progress. Start over clears a deck bookmark.
+
+Appearance previews Classic, Mint, Peach and Lavender in System, Light or Dark.
+Done saves the choice, while Cancel or Escape discards the preview. Older
+mode-only backups use Classic with normal borders. Game-specific styles remain
+independent. On short landscape screens the board and controls share a row.
+
+After a build, run the preview and `node scripts/test_collection.cjs` with the
+same browser environment as the other Playwright checks. This covers the 320 px
+level picker, theme storage, filters, scroll return and learning deck resume.

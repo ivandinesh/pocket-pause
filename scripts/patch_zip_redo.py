@@ -163,7 +163,8 @@ function zipDraw(liveX=null,liveY=null){
 }
 function zipRefresh(liveX=null,liveY=null){
   const used=new Set(zipPathCells.map(([x,y])=>zipKey(x,y))),last=zipPathCells.at(-1);
-  zipStage.querySelectorAll('.zip-cell').forEach(el=>{const x=+el.dataset.x,y=+el.dataset.y;el.classList.toggle('used',used.has(zipKey(x,y)));el.classList.toggle('current',!!last&&last[0]===x&&last[1]===y)});
+  const upcoming=zipNextAnchor();
+  zipStage.querySelectorAll('.zip-cell').forEach(el=>{const x=+el.dataset.x,y=+el.dataset.y;el.classList.toggle('upcoming',el.classList.contains('anchor')&&Number(el.textContent)===upcoming);el.classList.toggle('used',used.has(zipKey(x,y)));el.classList.toggle('current',!!last&&last[0]===x&&last[1]===y)});
   zipDraw(liveX,liveY);zipScheduleFlow();zipSave();
   if(document.getElementById('zipChooseLevel'))$('zipChooseLevel').textContent='Level '+zipLevel;
   if(document.getElementById('zipNext'))$('zipNext').hidden=zipPathCells.length!==zipCols*zipRows;

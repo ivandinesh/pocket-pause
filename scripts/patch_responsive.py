@@ -20,4 +20,5 @@ s=s.replace('<span id="pointsChip" class="points-chip" hidden><b id="globalPoint
 s=s.replace("$('pointsChip').hidden=name!=='words';",'')
 s=s.replace("$('globalPoints').textContent=wordGame.score;",'')
 s=s.replace('</script>',Path('app/responsive.js').read_text()+'\n</script>',1)
+s=s.replace("b.setAttribute('role','gridcell');if(v)", "b.setAttribute('role','gridcell');b.setAttribute('aria-label', 'Row '+(r+1)+', column '+(c+1)+', '+(v?(given?'given ':'entered ')+v:sudoku.notes[i]?.length?'notes '+sudoku.notes[i].join(', '):'empty'));if(v)")
 p.write_text(s)

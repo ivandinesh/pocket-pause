@@ -1,0 +1,75 @@
+// Exercise the actual home controls on an isolated local release.
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const url=process.env.DOPOP_PREVIEW_URL||'http://127.0.0.1:8765/';
+assert(['localhost','127.0.0.1'].includes(new URL(url).hostname));
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE||undefined});
+ try{
+  const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true,isMobile:true,serviceWorkers:'block'});
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  page.setDefaultTimeout(5000);
+  const el=sel=>page.locator(sel);
+  const tap=sel=>el(sel).tap();
+  const home=()=>tap('.page.active .back-button');
+  const open=id=>tap('.game-card[data-game-id="'+id+'"]');
+  await page.goto(url);
+  const appearance='#appearanceDialog';
+  await tap('#appearanceButton');
+  for(const name of ['mint','peach','lavender','classic']){
+   await tap('[data-palette-choice="'+name+'"]');
+   assert.equal(await el('html').getAttribute('data-palette'),name);
+  }
+  await tap('[data-palette-choice=mint]');
+  await tap('[data-theme-mode=dark]');
+  await tap(appearance+' input');
+  await tap(appearance+' [value=save]');
+  await page.reload();
+  await el('#appearanceButton').waitFor();
+  assert.equal(await el('html').getAttribute('data-theme'),'dark');
+  assert.equal(await el('html').getAttribute('data-borders'),'strong');
+  await tap('#appearanceButton');
+  await tap('[data-palette-choice=peach]');
+  await tap(appearance+' [value=cancel]');
+  await page.waitForFunction(()=>document.documentElement.dataset.palette==='mint');
+  await open('words');
+  await tap('#wordsPage .level-launch');
+  await el('dialog[open] input[type=number]').waitFor();
+  await page.keyboard.press('Escape');
+  await home();
+  await open('dotBrigade');
+  await el('.brigade-arena').waitFor();
+  await home();
+  await page.waitForFunction(()=>scrollY>0);
+  await tap('[data-list=recent]');
+  assert.equal(await el('.game-card:visible').count(),2);
+  await tap('.collection-tools [data-edit]');
+  await page.getByLabel('Snake',{exact:true}).tap();
+  await tap('.favorites-dialog form button');
+  await tap('[data-list=favorites]');
+  assert.equal(await el('.game-card:visible').count(),1);
+  await open('snake');
+  await tap('#snakePage .style-open');
+  await tap('[data-snake-color=green]');
+  await tap('#snakePage .style-sheet form button');
+  await home();
+  await page.reload();
+  await tap('[data-list=favorites]');
+  await open('snake');
+  assert.equal(await el('[data-snake-color=green]').getAttribute('aria-pressed'),'true');
+  await home();
+  await tap('.shelf-switch a:last-child');
+  const animal='.toy-shelf [data-toy=animals]';
+  await tap(animal);
+  await tap('[aria-label="Next card"]');
+  await tap('[data-leave]');
+  await tap(animal);
+  await tap('[data-extra]');
+  assert.equal(await el('.listen .word').innerText(),'Dog');
+  await tap('#playgroundPage [data-reset]');
+  assert.equal(await el('.listen .word').innerText(),'Cat');
+  assert.deepEqual(errors,[]);
+  console.log('PASS: theme preview, save and cancel, level picker, scroll return, recent and favorite filters, game style and deck continuation.');
+ }finally{await browser.close();}
+})().catch(err=>{console.error(err);process.exit(1)});

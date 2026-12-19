@@ -196,8 +196,38 @@ export function startLearning(root, id, getAudio, hear) {
       card(answer.getAttribute('aria-expanded') !== 'true');
       speak();
     };
+  // Opening a deck still shows its first card. Save only intentional movement.
+  const resumeKey='dopop.cards.'+id;
+  const extra=root.closest('#playgroundPage').querySelector('[data-extra]');
+  let simple=false;
+  function bookmark(){
+    extra.hidden=true;
+    try{
+      if(index===0)localStorage.removeItem(resumeKey);
+      else localStorage.setItem(resumeKey,String(index));
+    }catch{}
+  }
+  if(deck){
+    let last;
+    try{last=Number(localStorage.getItem(resumeKey));}catch{}
+    if(Number.isInteger(last)&&last>0&&last<deck.length){
+      extra.hidden=false;
+      extra.textContent='Continue · '+(last+1);
+      extra.onclick=()=>{index=last;bookmark();card();speak();listen.focus({preventScroll:true});};
+    }
+  }else if(['find','match','snacks'].includes(id)){
+    extra.hidden=false;
+    extra.textContent='Easy';
+    extra.setAttribute('aria-pressed','false');
+    extra.onclick=()=>{
+      simple=!simple;
+      extra.setAttribute('aria-pressed',String(simple));
+      clearTimeout(nextTimer);round();speak();
+    };
+  }
   function turn(delta) {
     index = (index + delta + deck.length) % deck.length;
+    bookmark();
     card();
     speak();
   }
@@ -249,7 +279,7 @@ export function startLearning(root, id, getAudio, hear) {
     choices.replaceChildren();
     let cue, label;
     if (id === 'snacks') {
-      const total = 1 + ((index + 1) % 5);
+      const total = 1 + ((index + 1) % (simple ? 3 : 5));
       cue = picture('Rabbit');
       label = '0 / ' + total;
       prompt = 'Count the carrots';
@@ -272,7 +302,7 @@ export function startLearning(root, id, getAudio, hear) {
       label = find + ' ' + correct.toLowerCase();
       const draw = pool === findPools[5] ? geometryArt : pool === findPools[4] ? wordArt : picture;
       cue = id === 'match' ? shape(correct, '#45567a') : draw(correct);
-      const others = mix(pool.filter((w) => w !== correct)).slice(0, index < 2 ? 1 : 2);
+      const others = mix(pool.filter((w) => w !== correct)).slice(0, simple || index < 2 ? 1 : 2);
       for (const word of mix([correct, ...others])) addChoice(word, draw(word));
     }
     listen.setAttribute('aria-label', 'Hear ' + prompt);
@@ -340,6 +370,7 @@ export function startLearning(root, id, getAudio, hear) {
     reset() {
       clearTimeout(nextTimer);
       index = 0;
+      if (deck) bookmark();
       if (deck) card();
       else round();
       speak();

@@ -32,3 +32,45 @@
 :root[data-theme="dark"] .wg-actions button[aria-pressed="true"]{background:color-mix(in srgb,var(--wg-accent) 70%,#050910);color:#fff}
 
 :root[data-theme="dark"] #wordGuessPage{--wg-green:#2b6246;--wg-amber:#71551d;--wg-gray:#3b485d}
+
+/* Only the interface inherits the palette. Clues, player paints and learning art
+   keep their own colors in both brightness modes. */
+:root[data-palette=mint]{--theme-page:#f0faf6;--theme-surface:#fff;--theme-raised:#def4eb;--theme-ink:#13362e;--theme-muted:#41675d;--theme-accent:#087461;--theme-line:#c1dfd4;--theme-dot:#c9e8dd}
+:root[data-palette=peach]{--theme-page:#fff7f0;--theme-surface:#fffefd;--theme-raised:#ffeadc;--theme-ink:#402520;--theme-muted:#795049;--theme-accent:#ac432c;--theme-line:#f0d1bb;--theme-dot:#f2dace}
+:root[data-palette=lavender]{--theme-page:#f7f5ff;--theme-surface:#fff;--theme-raised:#ede6fd;--theme-ink:#2b2245;--theme-muted:#63547d;--theme-accent:#6946bd;--theme-line:#dbd1f6;--theme-dot:#e0daf7}
+:root[data-theme=dark][data-palette=mint]{--theme-page:#0c211f;--theme-surface:#16312d;--theme-raised:#21453c;--theme-ink:#e6faf4;--theme-muted:#afd6c8;--theme-accent:#73dfc1;--theme-line:#436f68;--theme-dot:#32564d}
+:root[data-theme=dark][data-palette=peach]{--theme-page:#271916;--theme-surface:#3b2521;--theme-raised:#523229;--theme-ink:#ffede6;--theme-muted:#e4bfb2;--theme-accent:#ffa68f;--theme-line:#81574a;--theme-dot:#60413b}
+:root[data-theme=dark][data-palette=lavender]{--theme-page:#1c182b;--theme-surface:#2c243f;--theme-raised:#3e325a;--theme-ink:#f0eaff;--theme-muted:#cebee4;--theme-accent:#c7afff;--theme-line:#665482;--theme-dot:#4d4265}
+:root[data-borders=strong]{--theme-line:var(--theme-muted)}
+:root[data-palette]:not([data-palette=classic]){
+ --bg:var(--theme-page);--panel:var(--theme-surface);--ink:var(--theme-ink);--muted:var(--theme-muted);
+ --blue:var(--theme-accent);--paler:var(--theme-raised);--line:var(--theme-line);
+ --dp-bg-fbfcff-ff:var(--theme-page);--dp-bg-ffffff-ff:var(--theme-surface);
+ --dp-bg-f2f6ff-ff:var(--theme-raised);--dp-ink-172033-ff:var(--theme-ink);
+ --dp-ink-3568ee-ff:var(--theme-accent);--dp-line-e8edf7-ff:var(--theme-line);
+ --control-border:var(--theme-line);--control-ink:var(--theme-ink)
+}
+:root[data-palette]:not([data-palette=classic]) :is(.topbar,.game-heading,.game-footer,.home-intro,.mini-art:not(.new-icon-dots,.calm-icon),.primary-button,.shelf-switch){
+ --dp-bg-3568ee-ff:var(--theme-accent);--dp-bg-4f78ec-ff:var(--theme-accent);
+ --dp-bg-dce6ff-ff:var(--theme-raised);--dp-ink-4f78ec-ff:var(--theme-accent)
+}
+:root[data-palette]:not([data-palette=classic]) .mini-art{background:var(--theme-raised)!important;border-color:var(--theme-line)!important}
+:root[data-palette]:not([data-palette=classic]) :is(.primary-button,.shelf-switch a[aria-current=page]),#appearanceDialog [value=save]{
+ background:var(--theme-accent)!important;color:white!important;border-color:transparent
+}
+:root[data-theme=dark][data-palette]:not([data-palette=classic]) :is(.primary-button,.shelf-switch a[aria-current=page]),:root[data-theme=dark] #appearanceDialog [value=save]{color:#101622!important}
+:root[data-borders=strong] :is(button:not(.quiet-cell,.ps-edge,.bridge-hit,.ant-tap-target,.connect-dot),.mini-art,.toy-icon,dialog,.shelf-switch,.sudoku-cell,.ps-pixel,.wg-cell){outline:1px solid var(--theme-muted);outline-offset:-1px}
+:root[data-borders] :is(button,a,input):focus-visible{outline:3px solid var(--theme-accent);outline-offset:2px}
+#appearanceDialog{padding:20px;max-height:92dvh}
+#appearanceDialog .appearance-palettes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+#appearanceDialog button{padding:8px;font-size:15px}
+#appearanceDialog [data-palette-choice]{display:flex;align-items:center;gap:7px}
+#appearanceDialog [data-palette-choice]::before{content:'';background:var(--chip,#4069ed);width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px var(--theme-line)}
+[data-palette-choice=mint]{--chip:#19a284}
+[data-palette-choice=peach]{--chip:#e47955}
+[data-palette-choice=lavender]{--chip:#9467da}
+#appearanceDialog button[aria-pressed=true]{color:var(--theme-ink);background:var(--theme-raised);box-shadow:inset 0 0 0 2px var(--theme-accent)}
+#appearanceDialog label{display:flex;min-height:44px;align-items:center;gap:8px}
+#appearanceDialog input{width:20px;height:20px;accent-color:var(--theme-accent)}
+#appearanceDialog form{gap:10px;margin-top:12px}
+#appearanceDialog form button{min-width:84px}
