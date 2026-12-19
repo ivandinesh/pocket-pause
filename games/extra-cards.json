@@ -1,0 +1,1158 @@
+{
+  "animals": {
+    "Horse": "🐴",
+    "Donkey": "donkey",
+    "Monkey": "🐒",
+    "Giraffe": "🦒",
+    "Kangaroo": "🦘",
+    "Rhino": "🦏",
+    "Hippo": "🦛",
+    "Camel": "🐪",
+    "Deer": "🦌",
+    "Squirrel": "🐿️",
+    "Hedgehog": "🦔",
+    "Beaver": "🦫",
+    "Otter": "🦦",
+    "Raccoon": "🦝",
+    "Gorilla": "🦍",
+    "Parrot": "🦜",
+    "Flamingo": "🦩",
+    "Peacock": "🦚",
+    "Chicken": "🐔",
+    "Turkey": "🦃",
+    "Swan": "🦢",
+    "Dolphin": "🐬",
+    "Shark": "🦈",
+    "Turtle": "🐢",
+    "Crab": "🦀",
+    "Crocodile": "🐊"
+  },
+  "vehicles": {
+    "Fire engine": "🚒",
+    "Police car": "🚓",
+    "Motorbike": "🏍️",
+    "Racing car": "🏎️",
+    "Pickup truck": "🛻",
+    "Minibus": "🚐",
+    "Trolleybus": "🚎",
+    "Tram": "🚊",
+    "Subway": "🚇",
+    "Monorail": "🚝",
+    "Cable car": "🚡",
+    "Speedboat": "🚤",
+    "Ferry": "⛴️",
+    "Sailboat": "⛵",
+    "Ship": "🚢",
+    "Rowboat": "🚣",
+    "Jet": "🛩️",
+    "Flying saucer": "🛸",
+    "Satellite": "🛰️",
+    "Sled": "🛷",
+    "Skateboard": "🛹",
+    "Roller skate": "🛼",
+    "Wheelchair": "🦽",
+    "Auto rickshaw": "🛺",
+    "Motor scooter": "🛵",
+    "Bullet train": "🚅",
+    "Steam engine": "🚂",
+    "Semi truck": "🚛",
+    "Snowboard": "🏂",
+    "Skis": "🎿",
+    "Parachute": "🪂",
+    "Motorboat": "🛥️",
+    "Ice skate": "⛸️",
+    "Moving truck": "🚚"
+  },
+  "food": {
+    "Peach": "🍑",
+    "Pineapple": "🍍",
+    "Mango": "🥭",
+    "Kiwi": "🥝",
+    "Coconut": "🥥",
+    "Blueberries": "🫐",
+    "Melon": "🍈",
+    "Tangerine": "🍊",
+    "Avocado": "🥑",
+    "Potato": "🥔",
+    "Cucumber": "🥒",
+    "Onion": "🧅",
+    "Garlic": "🧄",
+    "Bell pepper": "🫑",
+    "Lettuce": "🥬",
+    "Eggplant": "🍆",
+    "Beans": "🫘",
+    "Rice": "🍚",
+    "Noodles": "🍜",
+    "Pasta": "🍝",
+    "Soup": "🍲",
+    "Sandwich": "🥪",
+    "Pancakes": "🥞",
+    "Waffle": "🧇",
+    "Pretzel": "🥨",
+    "Bagel": "🥯",
+    "Croissant": "🥐",
+    "Popcorn": "🍿",
+    "Butter": "🧈",
+    "Salad": "🥗"
+  },
+  "nature": {
+    "Ocean": "🌊",
+    "Desert": "🏜️",
+    "Island": "🏝️",
+    "Beach": "🏖️",
+    "Volcano": "🌋",
+    "Rock": "🪨",
+    "Pine tree": "🌲",
+    "Palm tree": "🌴",
+    "Cactus": "🌵",
+    "Seedling": "🌱",
+    "Potted plant": "🪴",
+    "Bamboo": "🎋",
+    "Wheat": "🌾",
+    "Clover": "🍀",
+    "Fern": "🌿",
+    "Maple leaf": "🍁",
+    "Fallen leaves": "🍂",
+    "Rose": "🌹",
+    "Tulip": "🌷",
+    "Sunflower": "🌻",
+    "Blossom": "🌸",
+    "Lotus": "🪷",
+    "Shell": "🐚",
+    "Coral reef": "🪸",
+    "Nest": "🪹",
+    "Bird eggs": "🪺",
+    "Spider": "🕷️",
+    "Web": "🕸️",
+    "Ant": "🐜",
+    "Beetle": "🪲",
+    "Ladybug": "🐞",
+    "Caterpillar": "🐛",
+    "Worm": "🪱",
+    "Cricket": "🦗",
+    "Fly": "🪰",
+    "Earth": "🌍",
+    "Planet": "🪐",
+    "Comet": "☄️",
+    "Shooting star": "🌠",
+    "Galaxy": "🌌"
+  },
+  "home": {
+    "Sofa": "🛋️",
+    "Door": "🚪",
+    "Mirror": "🪞",
+    "Basket": "🧺",
+    "Broom": "🧹",
+    "Bucket": "🪣",
+    "Toilet": "🚽",
+    "Bathtub": "🛁",
+    "Shower": "🚿",
+    "Soap": "🧼",
+    "Toothbrush": "🪥",
+    "Sponge": "🧽",
+    "Toilet paper": "🧻",
+    "Wastebasket": "🗑️",
+    "Plate": "🍽️",
+    "Bowl": "🥣",
+    "Fork": "🍴",
+    "Chopsticks": "🥢",
+    "Teapot": "🫖",
+    "Mug": "☕",
+    "Fan": "🪭",
+    "Pan": "🍳",
+    "Glass": "🥛",
+    "Jar": "🫙",
+    "Bottle": "🍼",
+    "Picture frame": "🖼️",
+    "Light bulb": "💡",
+    "Television": "📺",
+    "Phone": "☎️",
+    "Computer": "💻",
+    "Radio": "📻",
+    "Camera": "📷",
+    "Book": "📕",
+    "Pencil": "✏️",
+    "Scissors": "✂️",
+    "Crayon": "🖍️",
+    "Paintbrush": "🖌️",
+    "Teddy bear": "🧸",
+    "Puzzle": "🧩",
+    "Candle": "🕯️"
+  },
+  "feelings": {
+    "Joyful": "😄",
+    "Nervous": "😬",
+    "Shy": "shy",
+    "Curious": "🤔",
+    "Bored": "🥱",
+    "Frustrated": "😤",
+    "Upset": "😢",
+    "Tired": "😩",
+    "Embarrassed": "😳",
+    "Amazed": "🤩",
+    "Grumpy": "😠",
+    "Relaxed": "😌",
+    "Playful": "😜",
+    "Loving": "🥰",
+    "Brave": "🦸",
+    "Lonely": "🧍",
+    "Hopeful": "🤞",
+    "Thankful": "🙏",
+    "Disappointed": "😞",
+    "Unwell": "🤒",
+    "Dizzy": "😵",
+    "Hungry": "😋|🍽️",
+    "Thirsty": "🥵|💧",
+    "Uncomfortable": "😣",
+    "Shocked": "😱",
+    "Delighted": "😁",
+    "Annoyed": "🙄",
+    "Puzzled": "🧐",
+    "Hurt": "🤕",
+    "Cheerful": "🙂",
+    "Giggly": "🤭",
+    "Peaceful": "☺️",
+    "Affectionate": "😘",
+    "Tearful": "😭",
+    "Disgusted": "🤢",
+    "Mischievous": "😏",
+    "Overwhelmed": "🤯",
+    "Unsure": "🤔|❓"
+  },
+  "colors": {
+    "Turquoise": "#30d5c8",
+    "Sky blue": "#87ceeb",
+    "Lime": "#b8e22b",
+    "Mint": "#9eeabe",
+    "Olive": "#808000",
+    "Forest green": "#236044",
+    "Maroon": "#800000",
+    "Crimson": "#ba133e",
+    "Burgundy": "#741934",
+    "Salmon": "#fa8072",
+    "Peach": "#ffbf99",
+    "Apricot": "#fbce95",
+    "Amber": "#ffbf00",
+    "Mustard": "#d5a013",
+    "Cream": "#fff5cd",
+    "Beige": "#e5d6b3",
+    "Tan": "#d2b48c",
+    "Chocolate": "#62341d",
+    "Rust": "#b7410e",
+    "Copper": "#b87333",
+    "Silver": "#c0c0c0",
+    "Charcoal": "#36454f",
+    "Indigo": "#4b0082",
+    "Violet": "#874bda",
+    "Lilac": "#c8a2c8",
+    "Magenta": "#ff00ff",
+    "Rose": "#ff397c",
+    "Aqua": "#00ffff",
+    "Cobalt": "#0047ab",
+    "Midnight blue": "#191970",
+    "Plum": "#883977",
+    "Emerald": "#00ae6a",
+    "Saffron": "#f4c430",
+    "Periwinkle": "#a7b3ff"
+  },
+  "daily": [
+    [
+      "Juice",
+      "Apple juice",
+      "Apple juice, please",
+      "Show the juice as you pour it.",
+      "🧃"
+    ],
+    [
+      "Lunch",
+      "Lunch time",
+      "It's lunch time",
+      "Name the meal as you sit together.",
+      "🍱"
+    ],
+    [
+      "Potty",
+      "My potty",
+      "Use my potty",
+      "Point to the potty during your routine.",
+      "🚽"
+    ],
+    [
+      "Smile",
+      "Big smile",
+      "A big smile",
+      "Smile at each other in the mirror.",
+      "😁"
+    ],
+    [
+      "Bag",
+      "My bag",
+      "Pack my bag",
+      "Put a toy in the bag together.",
+      "🎒"
+    ],
+    [
+      "Park",
+      "The park",
+      "Visit the park",
+      "Point out the park on your walk.",
+      "🛝"
+    ],
+    [
+      "Bike",
+      "My bike",
+      "Ride my bike",
+      "Point to the wheels before a ride.",
+      "🚲"
+    ],
+    [
+      "Music",
+      "Play music",
+      "Play some music",
+      "Clap together to a familiar song.",
+      "🎵"
+    ]
+  ],
+  "numbers": [
+    "Twenty-one",
+    "Twenty-two",
+    "Twenty-three",
+    "Twenty-four",
+    "Twenty-five",
+    "Twenty-six",
+    "Twenty-seven",
+    "Twenty-eight",
+    "Twenty-nine",
+    "Thirty",
+    "Thirty-one",
+    "Thirty-two",
+    "Thirty-three",
+    "Thirty-four",
+    "Thirty-five",
+    "Thirty-six",
+    "Thirty-seven",
+    "Thirty-eight",
+    "Thirty-nine",
+    "Forty",
+    "Forty-one",
+    "Forty-two",
+    "Forty-three",
+    "Forty-four",
+    "Forty-five",
+    "Forty-six",
+    "Forty-seven",
+    "Forty-eight",
+    "Forty-nine"
+  ],
+  "teens": [
+    "Thirty-one",
+    "Thirty-two",
+    "Thirty-three",
+    "Thirty-four",
+    "Thirty-five",
+    "Thirty-six",
+    "Thirty-seven",
+    "Thirty-eight",
+    "Thirty-nine",
+    "Forty",
+    "Forty-one",
+    "Forty-two",
+    "Forty-three",
+    "Forty-four",
+    "Forty-five",
+    "Forty-six",
+    "Forty-seven",
+    "Forty-eight",
+    "Forty-nine",
+    "Fifty",
+    "Fifty-one",
+    "Fifty-two",
+    "Fifty-three",
+    "Fifty-four",
+    "Fifty-five",
+    "Fifty-six",
+    "Fifty-seven",
+    "Fifty-eight",
+    "Fifty-nine",
+    "Sixty"
+  ],
+  "adding": [
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      0,
+      3
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      0,
+      4
+    ],
+    [
+      1,
+      3
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      0,
+      5
+    ],
+    [
+      1,
+      4
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      0,
+      6
+    ],
+    [
+      1,
+      5
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      0,
+      7
+    ],
+    [
+      1,
+      6
+    ],
+    [
+      2,
+      5
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      0,
+      8
+    ],
+    [
+      1,
+      7
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      6,
+      2
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      0,
+      9
+    ],
+    [
+      1,
+      8
+    ],
+    [
+      2,
+      7
+    ]
+  ],
+  "subtract": [
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      2,
+      2
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      3,
+      3
+    ],
+    [
+      4,
+      0
+    ],
+    [
+      4,
+      1
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      4
+    ],
+    [
+      5,
+      0
+    ],
+    [
+      5,
+      2
+    ],
+    [
+      5,
+      4
+    ],
+    [
+      5,
+      5
+    ],
+    [
+      6,
+      0
+    ],
+    [
+      6,
+      1
+    ],
+    [
+      6,
+      3
+    ],
+    [
+      6,
+      4
+    ],
+    [
+      6,
+      5
+    ],
+    [
+      6,
+      6
+    ],
+    [
+      7,
+      0
+    ],
+    [
+      7,
+      1
+    ],
+    [
+      7,
+      2
+    ],
+    [
+      7,
+      3
+    ],
+    [
+      7,
+      5
+    ],
+    [
+      7,
+      6
+    ],
+    [
+      7,
+      7
+    ],
+    [
+      8,
+      0
+    ],
+    [
+      8,
+      1
+    ],
+    [
+      8,
+      2
+    ],
+    [
+      8,
+      4
+    ],
+    [
+      8,
+      5
+    ],
+    [
+      8,
+      6
+    ],
+    [
+      8,
+      7
+    ],
+    [
+      8,
+      8
+    ],
+    [
+      9,
+      0
+    ],
+    [
+      9,
+      1
+    ],
+    [
+      9,
+      2
+    ],
+    [
+      9,
+      3
+    ],
+    [
+      9,
+      4
+    ]
+  ],
+  "clothes": {
+    "Dress": "👗",
+    "Belt": "belt",
+    "Shorts": "🩳",
+    "Jeans": "👖",
+    "T-shirt": "👕",
+    "Sweater": "sweater",
+    "Blouse": "👚",
+    "Tie": "👔",
+    "Suit": "🤵",
+    "Earring": "earring",
+    "Boots": "🥾",
+    "Sandal": "👡",
+    "Sneaker": "👟",
+    "Slipper": "🥿",
+    "Flip-flop": "🩴",
+    "Ballet shoes": "🩰",
+    "Gloves": "🧤",
+    "Cap": "🧢",
+    "Helmet": "⛑️",
+    "Crown": "👑",
+    "Sun hat": "👒",
+    "Graduation cap": "🎓",
+    "Glasses": "👓",
+    "Sunglasses": "🕶️",
+    "Goggles": "🥽",
+    "Backpack": "🎒",
+    "Handbag": "👜",
+    "Purse": "👛",
+    "Watch": "⌚",
+    "Ring": "💍",
+    "Necklace": "📿",
+    "Bow": "🎀",
+    "Swimsuit": "🩱",
+    "Kimono": "👘",
+    "Sari": "🥻",
+    "Safety vest": "🦺",
+    "Raincoat": "🧥",
+    "Lab coat": "🥼",
+    "Top hat": "🎩",
+    "School uniform": "👔|🎒"
+  },
+  "weather": {
+    "Hot day": "☀️|🥵",
+    "Cold day": "❄️|🥶",
+    "Warm": "🌤️|🙂",
+    "Cool": "🍃|🧣",
+    "Drizzle": "🌧️",
+    "Heavy rain": "🌧️|🌧️",
+    "Thunder": "⛈️|🔊",
+    "Lightning": "⚡",
+    "Tornado": "🌪️",
+    "Hurricane": "🌀",
+    "Snowflake": "❄️",
+    "Snowman": "⛄",
+    "Rainbow sky": "🌦️|🌈",
+    "Raindrop": "💧",
+    "Puddle": "💧|🥾",
+    "Ice": "🧊",
+    "Frost": "❄️|🍂",
+    "Blizzard": "🌬️|❄️",
+    "Hail": "🌧️|🧊",
+    "Breeze": "🍃",
+    "Strong wind": "🌬️|🌳",
+    "Mist": "🌫️|🌲",
+    "Partly cloudy": "⛅",
+    "Overcast": "☁️|☁️",
+    "Clear sky": "☀️|🔵",
+    "Dark clouds": "🌩️",
+    "Sunset": "🌇",
+    "Sunrise": "🌅",
+    "Starry night": "🌌",
+    "Moonlight": "🌙|✨",
+    "Spring": "🌷|🌱",
+    "Summer": "☀️|🏖️",
+    "Autumn": "🍁|🍂",
+    "Winter": "❄️|🧣",
+    "Umbrella": "☂️",
+    "Rain boots": "🌧️|🥾",
+    "Thermometer": "🌡️",
+    "Snowball": "❄️|⚪",
+    "Wet": "💦",
+    "Dry": "☀️|🏜️",
+    "Sunny beach": "🏖️",
+    "Windy kite": "💨|🪁"
+  },
+  "music": {
+    "Saxophone": "🎷",
+    "Banjo": "🪕",
+    "Accordion": "🪗",
+    "Flute": "flute",
+    "Hand drum": "🪘",
+    "Electric guitar": "🎸",
+    "Keyboard": "🎹",
+    "Microphone": "🎤",
+    "Headphones": "🎧",
+    "Speaker": "🔊",
+    "Radio": "📻",
+    "Music note": "🎵",
+    "Melody": "🎶",
+    "Sheet music": "🎼",
+    "Singer": "🎤|🙂",
+    "Sing along": "🎤|🎶",
+    "Dancing": "💃",
+    "Ballet": "🩰",
+    "Clapping": "👏",
+    "Snapping": "snap",
+    "Whistling": "😙|🎵",
+    "Humming": "😌|🎶",
+    "Marching": "🥁|🚶",
+    "Band": "🎸|🥁",
+    "Concert": "🎤|👏",
+    "Duet": "🎤|🎤",
+    "Lullaby": "🎵|😴",
+    "Play": "▶️",
+    "Pause": "⏸️",
+    "Repeat": "🔁",
+    "Stop music": "⏹️",
+    "Loud sound": "🔊|❗",
+    "Soft sound": "🔈",
+    "Silence": "🔇",
+    "Fast beat": "🥁|🐇",
+    "Slow beat": "🥁|🐢",
+    "High note": "🎵|⬆️",
+    "Low note": "🎵|⬇️",
+    "Tap your feet": "🦶|🎵",
+    "Shake": "shake",
+    "Ring the bell": "🔔|🎶",
+    "Listen": "👂|🎵"
+  },
+  "body": {
+    "Head": "head",
+    "Hair": "100,19",
+    "Forehead": "100,27",
+    "Eyebrow": "88,34",
+    "Eyelash": "114,39",
+    "Cheek": "84,48",
+    "Chin": "100,61",
+    "Neck": "100,68",
+    "Shoulder": "72,77",
+    "Chest": "100,88",
+    "Belly": "100,108",
+    "Arm": "55,94",
+    "Elbow": "58,92",
+    "Wrist": "44,107",
+    "Thumb": "thumb",
+    "Finger": "finger",
+    "Palm": "palm",
+    "Fingernail": "nail",
+    "Leg": "82,136",
+    "Knee": "116,142",
+    "Ankle": "82,161",
+    "Toe": "toe",
+    "Heel": "heel",
+    "Back": "back",
+    "Waist": "74,103",
+    "Hip": "120,118",
+    "Thigh": "115,129",
+    "Shin": "82,151",
+    "Lips": "100,53",
+    "Eyelid": "89,38",
+    "Calf": "calf",
+    "Jaw": "114,56",
+    "Nostrils": "100,46",
+    "Belly button": "100,110",
+    "Beard": "beard",
+    "Heart": "❤️",
+    "Brain": "🧠",
+    "Lungs": "🫁",
+    "Bone": "🦴",
+    "Muscle": "💪",
+    "Smile": "😁",
+    "Fist": "✊"
+  },
+  "twowords": {
+    "Wash fruit": "🚿|🍎",
+    "Drink water": "🥤|💧",
+    "Eat breakfast": "🥣|🌅",
+    "Read books": "📖|📚",
+    "Blow bubbles": "😗|bubbles",
+    "Kick ball": "🦶|⚽",
+    "Clap hands": "👏",
+    "Open book": "📖",
+    "Close door": "🚪",
+    "Play outside": "🛝|☀️",
+    "Catch ball": "👐|🏀",
+    "Clean table": "🧽|table",
+    "Brush hair": "brush|👧",
+    "Wash clothes": "👕|🫧",
+    "Pour milk": "🥛|🥣",
+    "Wave goodbye": "👋",
+    "Sleep tight": "😴|🌙",
+    "Pack lunch": "🍱|🎒",
+    "Feed dog": "🐶|🥣",
+    "Ring bell": "🔔"
+  },
+  "threewords": {
+    "Wash the fruit": "🚿|🍎",
+    "Drink some water": "🥤|💧",
+    "Eat your breakfast": "🥣|🌅",
+    "Read a book": "👀|📖",
+    "Blow more bubbles": "😗|bubbles",
+    "Kick the ball": "🦶|⚽",
+    "Clap your hands": "👏",
+    "Open your book": "📖",
+    "Close the door": "🚪",
+    "Play outside today": "🛝|☀️",
+    "Catch the ball": "👐|🏀",
+    "Clean the table": "🧽|table",
+    "Brush your hair": "brush|👧",
+    "Wash the clothes": "👕|🫧",
+    "Pour the milk": "🥛|🥣",
+    "Wave goodbye now": "👋",
+    "Sleep tight tonight": "😴|🌙",
+    "Pack your lunch": "🍱|🎒",
+    "Feed the dog": "🐶|🥣",
+    "Ring the bell": "🔔",
+    "Hold my hand": "🤝",
+    "Wear your hat": "👒",
+    "Find your shoes": "🔍|👟",
+    "Hug the bear": "🤗|🧸",
+    "Sit with me": "🪑|🪑",
+    "Turn the page": "📖|➡️",
+    "Smell the flower": "👃|🌷",
+    "Touch your nose": "👆|👃",
+    "Count the stars": "⭐|⭐",
+    "Jump up high": "⬆️|🤸",
+    "Please help me": "🙏|🤝",
+    "Time for bed": "🕗|🛏️"
+  },
+  "rhymes": {
+    "Fish / Dish": "🐟|🍽️",
+    "Dog / Frog": "🐶|🐸",
+    "Bell / Shell": "🔔|🐚",
+    "Book / Hook": "📕|🪝",
+    "Cake / Lake": "🍰|lake",
+    "Chair / Bear": "🪑|🐻",
+    "Bat / Cat": "🦇|🐱",
+    "Ball / Wall": "⚽|🧱",
+    "Bread / Bed": "🍞|🛏️",
+    "Cheese / Keys": "🧀|keys",
+    "Snow / Toe": "❄️|toe",
+    "Star / Jar": "⭐|🫙",
+    "Ring / King": "💍|🤴",
+    "Coat / Note": "🧥|🎵",
+    "Sheep / Sleep": "🐑|😴",
+    "Kite / Light": "🪁|💡",
+    "Tree / Three": "🌳|3️⃣",
+    "Shoe / Two": "👟|2️⃣",
+    "Door / Four": "🚪|4️⃣",
+    "Sun / One": "☀️|1️⃣",
+    "Pen / Hen": "🖊️|🐔",
+    "Rock / Sock": "🪨|🧦",
+    "Phone / Bone": "☎️|🦴",
+    "Rose / Nose": "🌹|👃",
+    "Seal / Wheel": "🦭|🛞",
+    "Bug / Mug": "🐛|☕",
+    "Bee / Sea": "🐝|🌊",
+    "Spoon / Balloon": "🥄|🎈",
+    "Duck / Luck": "🦆|🍀",
+    "Pot / Hot": "🍲|🥵"
+  },
+  "opposites": {
+    "Wet / Dry": "💦|🏜️",
+    "Loud / Quiet": "🔊|🤫",
+    "Awake / Asleep": "😀|😴",
+    "Clean / Dirty": "clean|dirty",
+    "Light / Dark": "☀️|🌑",
+    "Young / Old": "👶|👴",
+    "In / Out": "📥|📤",
+    "Left / Right": "⬅️|➡️",
+    "High / Low": "high|low",
+    "Heavy / Light": "🏋️|🪶",
+    "Hard / Soft": "🪨|🧸",
+    "Smile / Frown": "🙂|☹️",
+    "Laugh / Cry": "😂|😭",
+    "Push / Pull": "push|pull",
+    "Stop / Go": "🔴|🟢",
+    "On / Off": "💡|off",
+    "More / Less": "more|less",
+    "Near / Far": "near|far",
+    "Wide / Narrow": "wide|narrow",
+    "Thick / Thin": "thick|thin",
+    "Straight / Curved": "straight|curved",
+    "Smooth / Rough": "smooth|rough",
+    "Sharp / Blunt": "sharp|blunt",
+    "Whole / Half": "whole|half",
+    "Same / Different": "same|different",
+    "Top / Bottom": "top|bottom",
+    "Above / Below": "above|below",
+    "Inside / Outside": "inside|outside",
+    "Together / Apart": "together|apart",
+    "First / Last": "first|last",
+    "Many / Few": "many|few",
+    "Front / Back": "front|backwards",
+    "Rise / Fall": "📈|📉",
+    "Give / Take": "🤲|✊",
+    "Love / Hate": "😍|😠",
+    "Yes / No": "✅|❌",
+    "Plus / Minus": "➕|➖",
+    "Early / Late": "🌅|🌃",
+    "Warm / Cool": "♨️|🧊",
+    "Hello / Goodbye": "🙋|👋"
+  },
+  "positions": {
+    "Ball in the box": [
+      "⚽",
+      "in"
+    ],
+    "Ball on the box": [
+      "⚽",
+      "on"
+    ],
+    "Ball under the box": [
+      "⚽",
+      "under"
+    ],
+    "Ball above the box": [
+      "⚽",
+      "above"
+    ],
+    "Ball beside the box": [
+      "⚽",
+      "beside"
+    ],
+    "Ball between the boxes": [
+      "⚽",
+      "between"
+    ],
+    "Ball behind the box": [
+      "⚽",
+      "behind"
+    ],
+    "Ball near the box": [
+      "⚽",
+      "near"
+    ],
+    "Ball far from the box": [
+      "⚽",
+      "far from"
+    ],
+    "Ball in front of the box": [
+      "⚽",
+      "in front of"
+    ],
+    "Bear in the box": [
+      "🧸",
+      "in"
+    ],
+    "Bear on the box": [
+      "🧸",
+      "on"
+    ],
+    "Bear under the box": [
+      "🧸",
+      "under"
+    ],
+    "Bear above the box": [
+      "🧸",
+      "above"
+    ],
+    "Bear beside the box": [
+      "🧸",
+      "beside"
+    ],
+    "Bear between the boxes": [
+      "🧸",
+      "between"
+    ],
+    "Bear behind the box": [
+      "🧸",
+      "behind"
+    ],
+    "Bear near the box": [
+      "🧸",
+      "near"
+    ],
+    "Bear far from the box": [
+      "🧸",
+      "far from"
+    ],
+    "Bear in front of the box": [
+      "🧸",
+      "in front of"
+    ],
+    "Cat in the box": [
+      "🐱",
+      "in"
+    ],
+    "Cat on the box": [
+      "🐱",
+      "on"
+    ],
+    "Cat under the box": [
+      "🐱",
+      "under"
+    ],
+    "Cat above the box": [
+      "🐱",
+      "above"
+    ],
+    "Cat beside the box": [
+      "🐱",
+      "beside"
+    ],
+    "Cat between the boxes": [
+      "🐱",
+      "between"
+    ],
+    "Cat behind the box": [
+      "🐱",
+      "behind"
+    ],
+    "Cat near the box": [
+      "🐱",
+      "near"
+    ],
+    "Cat far from the box": [
+      "🐱",
+      "far from"
+    ],
+    "Car in the box": [
+      "🚗",
+      "in"
+    ],
+    "Car on the box": [
+      "🚗",
+      "on"
+    ],
+    "Car under the box": [
+      "🚗",
+      "under"
+    ],
+    "Car above the box": [
+      "🚗",
+      "above"
+    ],
+    "Car beside the box": [
+      "🚗",
+      "beside"
+    ],
+    "Car between the boxes": [
+      "🚗",
+      "between"
+    ],
+    "Car behind the box": [
+      "🚗",
+      "behind"
+    ],
+    "Car near the box": [
+      "🚗",
+      "near"
+    ],
+    "Car far from the box": [
+      "🚗",
+      "far from"
+    ]
+  },
+  "geometry": {
+    "Ring": 0,
+    "Arch": 1,
+    "Arrow": 2,
+    "Cross": 3,
+    "X shape": 4,
+    "Right triangle": 5,
+    "Parallelogram": 6,
+    "Heptagon": 7,
+    "Nonagon": 8,
+    "Decagon": 9,
+    "Quarter circle": 10,
+    "Half oval": 11,
+    "Spiral": 12,
+    "Zigzag": 13,
+    "Wave": 14,
+    "Straight line": 15,
+    "Curved line": 16,
+    "Dotted line": 17,
+    "Cube": 18,
+    "Sphere": 19,
+    "Cone": 20,
+    "Cylinder": 21,
+    "Pyramid": 22,
+    "Rectangular prism": 23,
+    "Triangular prism": 24,
+    "Red circle": 25,
+    "Blue square": 26,
+    "Green triangle": 27,
+    "Yellow star": 28,
+    "Pink heart": 29,
+    "Purple diamond": 30,
+    "Two circles": 31,
+    "Three squares": 32,
+    "Four triangles": 33,
+    "Five stars": 34
+  }
+}

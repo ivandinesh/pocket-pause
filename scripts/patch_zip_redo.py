@@ -474,7 +474,10 @@ safari_taps=r'''
 (()=>{
  let start=null,last=null,suppress=null;
  const editable=el=>el instanceof Element&&!!el.closest('input,textarea,select,[contenteditable=true]');
- document.addEventListener('touchstart',e=>{if(e.touches.length!==1){start=null;last=null;return;}const t=e.touches[0];start={x:t.clientX,y:t.clientY,time:performance.now(),moved:false};},{passive:true,capture:true});
+ // A fresh tap on a learning control is independent of the last synthetic click.
+ document.addEventListener('touchstart',e=>{
+  if(suppress && suppress.button.closest('.lesson') && suppress.button.contains(e.target))suppress=null;
+  if(e.touches.length!==1){start=null;last=null;return;}const t=e.touches[0];start={x:t.clientX,y:t.clientY,time:performance.now(),moved:false};},{passive:true,capture:true});
  document.addEventListener('touchmove',e=>{if(!start)return;if(e.touches.length!==1){start=null;last=null;return;}const t=e.touches[0];if(Math.hypot(t.clientX-start.x,t.clientY-start.y)>12)start.moved=true;},{passive:true,capture:true});
  document.addEventListener('touchcancel',()=>{start=null;last=null;},{passive:true,capture:true});
  document.addEventListener('touchend',e=>{

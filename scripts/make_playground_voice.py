@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from extra_voice import extra_prompts
 from card_audio import RATE, phrases, slower, write_pack
 
 from kokoro_onnx import Kokoro
@@ -96,6 +97,9 @@ def prompts():
     }
 
 
+    yield from extra_prompts().items()
+
+
 # Some very short clips acquire a vowel before the first consonant. Give the
 # voice a lead-in, then cut in its silence well before the target word.
 LEAD_IN = {
@@ -128,6 +132,9 @@ def render(engine, phrase, *, daily=False):
         sounds = phonemes(phrase[0] + '.')[:-1] + ' ' + phonemes(phrase[2:])
     else:
         sounds = phonemes(phrase)
+    # The verb ends with a voiced consonant, unlike the adjective.
+    if phrase in ('Close door.', 'Close the door.'):
+        sounds = 'klˈoʊz ' + phonemes(phrase[6:])
     speed = 0.88 if ' ' in phrase else 0.84
     if daily:
         # Speak each complete phrase in one breath, keeping connected speech.
@@ -169,7 +176,7 @@ def generate(engine, selected):
         for key, phrase in lines.items():
             if not whole_pack and key not in needed:
                 continue
-            pcm = (render(engine, phrase, daily=name == 'daily-en') * 32767).astype('<i2').tobytes()
+            pcm = (render(engine, phrase, daily=name == 'daily-en' or (name == 'more-people' and key.startswith('daily/'))) * 32767).astype('<i2').tobytes()
             if name in ('activities-en', 'find-en'):
                 clips[key] = pcm
                 if key in needed:

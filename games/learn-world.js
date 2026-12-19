@@ -781,6 +781,7 @@ function oppositeArt([first]) {
   }
 }
 function subtractArt([a, b], revealed) {
+  if (revealed && a === b) return artText(100,120,90,0);
   // Leave the removed counters in place until the answer is revealed.
   return Array.from({ length: revealed ? a - b : a }, (_, i) => {
     const x = 34 + (i % 5) * 33,

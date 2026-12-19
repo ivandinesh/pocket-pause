@@ -100,10 +100,12 @@ directory('/kids','Free Toddler Games & Talking Flashcards | DoPop',f'Explore {l
     '<p>For a first tap, try Balloon Pop. For a quiet moment together, choose a picture deck and take turns naming what you see. Tap a card to hear the word in English.</p><a class="play-link" href="/#playground">Open Playground →</a>',
     [(title,groups[key]) for key,title in shelves.items()],[])
 decks=json.loads(Path('games/learn-cards.json').read_text())
+extra=json.loads(Path('games/extra-cards.json').read_text())
 for k in kids:
     key=k['group']
     if key=='cards':
-        count=len(decks['daily' if k['id'].startswith('daily') else k['id']])
+        deck_id='daily' if k['id'].startswith('daily') else k['id']
+        count=len(decks[deck_id])+len(extra.get(deck_id, []))
         instructions=f'<h2>Explore the {count} cards</h2><p>Tap the picture to hear it in English. Swipe or use the arrows to move between cards. Tap again to repeat the audio.</p>'
         if k['id'].startswith('daily'):
             instructions=f'<h2>Explore {count} everyday pictures</h2><p>Tap a line to hear it in English. Tap the picture to hear the highlighted line. Swipe the picture or use the arrows to change cards.</p>'

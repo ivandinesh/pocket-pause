@@ -32,7 +32,7 @@ export const cards = [
   ['positions', 'Where?', '#83c8ad', 'Put a toy in the same place.'],
   ['letters', 'Alphabet', '#d49acc', 'Spot this letter in a book.'],
   ['rhymes', 'Rhymes', '#efb15d', 'Say both words together.'],
-  ['teens', '11 to 30', '#94b6ed', 'Count in groups of ten.'],
+  ['teens', '11 to 60', '#94b6ed', 'Count in groups of ten.'],
   ['adding', 'Adding', '#73bfaf', 'Count both groups together.'],
   ['weather', 'Weather', '#87c9eb', 'What is it like outside?'],
   ['nature', 'Nature', '#8bce8d', 'Where could you see this?'],
@@ -265,20 +265,12 @@ export function startLearning(root, id, getAudio, hear) {
       for (const size of mix(['Big', 'Small']))
         addChoice(size, group(100, 90, size === 'Big' ? 1 : 0.45, picture(animal)), size + ' ' + animal);
     } else {
-      const pools = [
-        decks.animals,
-        decks.vehicles,
-        decks.colors,
-        decks.numbers,
-        moreCards.food,
-        moreCards.geometry,
-      ];
-      const pool = id === 'match' ? shapesList : pools[index % pools.length];
+      const pool = id === 'match' ? shapesList : findPools[index % findPools.length];
       correct = pick(pool.filter((w) => w !== correct));
-      const find = pool === decks.colors || pool === decks.numbers ? 'Find' : 'Find the';
+      const find = pool === findPools[2] || pool === findPools[3] ? 'Find' : 'Find the';
       prompt = find + ' ' + correct;
       label = find + ' ' + correct.toLowerCase();
-      const draw = pool === moreCards.geometry ? geometryArt : pool === moreCards.food ? wordArt : picture;
+      const draw = pool === findPools[5] ? geometryArt : pool === findPools[4] ? wordArt : picture;
       cue = id === 'match' ? shape(correct, '#45567a') : draw(correct);
       const others = mix(pool.filter((w) => w !== correct)).slice(0, index < 2 ? 1 : 2);
       for (const word of mix([correct, ...others])) addChoice(word, draw(word));
