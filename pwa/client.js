@@ -11,7 +11,7 @@
  let registration=null,installPrompt=null,ready=false,lastCheck=0,updateLocked=false,controller=navigator.serviceWorker?.controller;
  function showStatus(){status.textContent=ready?(navigator.onLine?'Ready for offline play · all games':'Offline · all games available'):(navigator.onLine?'Offline files not ready yet. Open Offline & saves to retry.':'Connect once to download offline games.');if(!savesAvailable)status.textContent+=' · Progress cannot be saved in this browser.';}
  function message(worker,type,timeout=6000){return new Promise((resolve,reject)=>{if(!worker){reject(Error('No offline worker'));return;}const ch=new MessageChannel(),timer=setTimeout(()=>{ch.port1.close();reject(Error('Offline check timed out'));},timeout);ch.port1.onmessage=e=>{clearTimeout(timer);ch.port1.close();resolve(e.data);};worker.postMessage({type},[ch.port2]);});}
- async function check(){try{const response=await message(navigator.serviceWorker.controller||registration?.active,'DOPOP_STATUS');ready=response.ready===true;}catch{ready=false;}showStatus();if(ready&&!lastReadySignal)signal('offline_ready');if(!ready&&lastReadySignal)signal('offline_error',{stage:'status',reason:'cache_missing'});lastReadySignal=ready;update.hidden=!registration?.waiting;maybeUpdate();}
+ async function check(){try{const response=await message(navigator.serviceWorker.controller||registration?.active,'DOPOP_STATUS');ready=response.ready===true;}catch{ready=false;}showStatus();if(ready&&!lastReadySignal)signal('offline_ready');if(!ready&&lastReadySignal)signal('offline_error',{stage:'status',reason:'cache_missing'});lastReadySignal=ready;update.hidden=!registration?.active||!registration.waiting;maybeUpdate();}
  async function register(){if(!('serviceWorker'in navigator)||!isSecureContext){status.textContent='Offline play needs a supported browser and a secure connection.';return;}
  try{registration=await navigator.serviceWorker.register('/sw.js',{scope:'/',updateViaCache:'none'});
  const watch=worker=>{worker?.addEventListener('statechange',()=>{if(worker.state==='installed'||worker.state==='activated')check();if(worker.state==='redundant')signal('offline_error',{stage:'install',reason:'download_failed'});if(worker.state==='redundant'&&!ready){status.textContent='Download interrupted. Your existing saves are safe. Retry in Offline & saves.';}});};
@@ -26,7 +26,9 @@
  navigator.serviceWorker.addEventListener('controllerchange',()=>{const changed=!!controller;controller=navigator.serviceWorker.controller;if(changed){pendingReload=true;if(atHome()&&!document.querySelector('dialog[open]')){location.reload();return;}}check();});}
  const safeHere=()=>atHome()&&!document.hidden&&!document.querySelector('dialog[open]');
  async function applyUpdate(manual=false){
-  if(applyingUpdate||!safeHere()||!registration?.waiting)return;
+  // A first install briefly enters waiting before it activates automatically.
+  // Only an upgrade needs to coordinate open tabs and lock the home screen.
+  if(applyingUpdate||!safeHere()||!registration?.active||!registration.waiting)return;
   applyingUpdate=true;update.disabled=true;
   try{const answer=await message(registration.waiting,'DOPOP_UPDATE');
    signal('update',{result:answer.ok?'accepted':'deferred'});if(!answer.ok){if(manual)status.textContent=answer.reason;home.inert=false;updateLocked=false;}
