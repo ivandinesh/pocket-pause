@@ -17,7 +17,12 @@
  const watch=worker=>{worker?.addEventListener('statechange',()=>{if(worker.state==='installed'||worker.state==='activated')check();if(worker.state==='redundant')signal('offline_error',{stage:'install',reason:'download_failed'});if(worker.state==='redundant'&&!ready){status.textContent='Download interrupted. Your existing saves are safe. Retry in Offline & saves.';}});};
  watch(registration.installing);registration.addEventListener('updatefound',()=>watch(registration.installing));await check();
  }catch{signal('offline_error',{stage:'register',reason:'download_failed'});ready=false;status.textContent='Offline download unavailable. Your games still work while this page is open.';}}
- if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{if(e.data?.type==='DOPOP_UPDATE_CANCEL'){clearTimeout(updateLockTimer);updateLocked=false;home.inert=false;return;}if(e.data?.type==='DOPOP_SAFE_TO_UPDATE'){const safe=atHome()&&!document.querySelector('dialog[open]');if(safe){updateLocked=true;home.inert=true;clearTimeout(updateLockTimer);updateLockTimer=setTimeout(()=>{updateLocked=false;home.inert=false;},8000);}e.ports[0]?.postMessage({safe});}});
+ if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>{
+ if(e.data?.type==='DOPOP_DOWNLOAD'){
+   if(!ready&&registration?.installing)status.textContent='Downloading games · '+e.data.completed+' / '+e.data.total+' files';
+   return;
+ }
+ if(e.data?.type==='DOPOP_UPDATE_CANCEL'){clearTimeout(updateLockTimer);updateLocked=false;home.inert=false;return;}if(e.data?.type==='DOPOP_SAFE_TO_UPDATE'){const safe=atHome()&&!document.querySelector('dialog[open]');if(safe){updateLocked=true;home.inert=true;clearTimeout(updateLockTimer);updateLockTimer=setTimeout(()=>{updateLocked=false;home.inert=false;},8000);}e.ports[0]?.postMessage({safe});}});
  navigator.serviceWorker.addEventListener('controllerchange',()=>{const changed=!!controller;controller=navigator.serviceWorker.controller;if(changed){pendingReload=true;if(atHome()&&!document.querySelector('dialog[open]')){location.reload();return;}}check();});}
  const safeHere=()=>atHome()&&!document.hidden&&!document.querySelector('dialog[open]');
  async function applyUpdate(manual=false){

@@ -34,6 +34,7 @@
     </header>
     <div class="toy-field"><div class="lesson" hidden></div><canvas tabindex="0" aria-describedby="toyHint"></canvas></div>
     <footer><span id="toyHint"></span><button hidden type="button" data-enable>Sound on</button>
+      <button type="button" hidden data-extra></button>
       <button type="button" data-reset aria-label="Start over"><svg viewBox="0 0 24 24">
         <path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg></button>
     </footer>`;
@@ -301,6 +302,10 @@
     $('toyHint').textContent = selected.hint;
     canvas.setAttribute('aria-label', selected.name + '. Use arrow keys and Space, or letter keys to play.');
     page.dataset.toy = selected.id;
+    const extra=page.querySelector('[data-extra]');
+    extra.hidden=true;
+    extra.onclick=null;
+    extra.removeAttribute('aria-pressed');
     soundUI();
     showPage('playground');
     lesson.hidden = !selected.lesson;
@@ -319,9 +324,101 @@
       if (sound) session.speak();
     } else {
       session = library.start(canvas, selected.id, getAudio);
+      if(['mirror','rainbow'].includes(selected.id)){
+        extra.hidden=false;
+        extra.textContent='Undo';
+        extra.onclick=()=>session?.undo();
+      }else if(['fireworks','shapes'].includes(selected.id)){
+        extra.hidden=false;
+        extra.textContent='Calm';
+        extra.setAttribute('aria-pressed',String(session.calm));
+        extra.onclick=()=>extra.setAttribute('aria-pressed',String(session.toggleCalm()));
+      }
       canvas.focus({ preventScroll: true });
     }
   }
   window.addEventListener('hashchange', route);
   route();
+})();
+
+// Filter the original tiles so game handlers, keyboard focus and deep links remain intact.
+(() => {
+  const home = $('homePage'), grid = home.querySelector('.game-grid');
+  const bar = document.createElement('div');
+  bar.className = 'collection-tools';
+  bar.setAttribute('role','group');
+  bar.setAttribute('aria-label','Filter puzzles');
+  bar.innerHTML = '<button data-list="all">All</button><button data-list="recent">Recent</button><button data-list="favorites">Favorites</button><button data-edit aria-label="Edit favorites" title="Edit favorites">☆</button>';
+  const empty = document.createElement('p');
+  empty.className = 'collection-empty';
+  empty.setAttribute('role','status');
+  grid.before(bar,empty);
+  const editor = document.createElement('dialog');
+  editor.className='shared-dialog favorites-dialog';
+  editor.setAttribute('aria-label','Edit favorites');
+  editor.innerHTML='<h2>Favorites</h2><p>Choose the games you want to keep handy.</p><div></div><form method="dialog"><button>Done</button></form>';
+  home.append(editor);
+  const tiles = () => [...grid.querySelectorAll('.game-card')];
+  const name = tile => tile.querySelector('.card-copy b').textContent.trim();
+  const key = tile => tile.dataset.gameId || name(tile);
+  let filter='all', origin=null;
+  function read(k){
+    try{
+      const data=JSON.parse(localStorage.getItem('dopop.'+k));
+      if(Array.isArray(data))return [...new Set(data.filter(v=>typeof v==='string'))];
+    }catch{}
+    return [];
+  }
+  const sets={recent:read('recent'),favorites:read('favorites')};
+  function save(k){
+    try{localStorage.setItem('dopop.'+k,JSON.stringify(sets[k]));}catch{}
+  }
+  function display(){
+    let count=0;
+    for(const t of tiles()){
+      const rank=sets[filter]?.indexOf(key(t));
+      t.classList.toggle('filtered-out',rank===-1);
+      t.style.order=filter==='recent'?String(rank):'';
+      if(rank!==-1)count++;
+    }
+    for(const b of bar.querySelectorAll('[data-list]'))b.setAttribute('aria-pressed',String(filter===b.dataset.list));
+    empty.hidden=!!count;
+    empty.textContent=count?'':filter==='recent'?'Your last six games will appear here.':'Tap ☆ to choose your favorites.';
+  }
+  bar.onclick=e=>{
+    const button=e.target.closest('button');
+    if(!button)return;
+    if(button.dataset.list){filter=button.dataset.list;display();return;}
+    const list=editor.querySelector('div');
+    list.replaceChildren();
+    for(const tile of tiles()){
+      const label=document.createElement('label'), box=document.createElement('input'), id=key(tile);
+      box.type='checkbox';box.checked=sets.favorites.includes(id);
+      box.onchange=()=>{
+        sets.favorites=sets.favorites.filter(item=>item!==id);
+        if(box.checked)sets.favorites.push(id);
+        save('favorites');display();
+      };
+      label.append(box,name(tile));list.append(label);
+    }
+    editor.showModal();
+  };
+  grid.addEventListener('click',e=>{
+    const t=e.target.closest('.game-card');
+    if(!t)return;
+    origin={tile:t,y:scrollY};
+    const id=key(t);
+    sets.recent=[id,...sets.recent.filter(item=>item!==id)].slice(0,6);
+    save('recent');
+  },true);
+  new MutationObserver(()=>{
+    if(!origin||!home.classList.contains('active')||home.classList.contains('show-toys'))return;
+    const {tile,y}=origin;origin=null;
+    display();
+    tile.focus({preventScroll:true});
+    window.scrollTo(0,y);
+    const rect=tile.getBoundingClientRect();
+    if(rect.top<0||rect.bottom>innerHeight)tile.scrollIntoView({block:'nearest'});
+  }).observe(home,{attributes:true,attributeFilter:['class']});
+  display();
 })();

@@ -36,7 +36,14 @@
       for(let y=0;y<=2*n;y++)for(let x=0;x<=2*n;x++){
         if(y%2&&x%2){const clue=document.createElement('span');clue.className='ps-clue';const c=cfg().clues[((y-1)/2)*n+(x-1)/2];clue.textContent=c===null?'':c;board.append(clue);}
         else if(!(y%2)&&!(x%2)){const dot=document.createElement('span');dot.className='ps-vertex';dot.setAttribute('aria-hidden','true');board.append(dot);}
-        else {const horizontal=!(y%2),index=horizontal?(y/2)*n+(x-1)/2:n*(n+1)+((y-1)/2)*(n+1)+x/2;const value=state.values[index];const b=focusKey(button((horizontal?'Horizontal':'Vertical')+' edge row '+(Math.floor(y/2)+1)+', column '+(Math.floor(x/2)+1)+', '+(value===1?'line':value===0?'excluded':'unknown'),()=>edit(()=>state.values[index]=value===-1?1:value===1?0:-1),'ps-edge '+(horizontal?'ps-horizontal':'ps-vertical')),'edge-'+index);b.dataset.state=value;b.textContent=value===0?'×':'';board.append(b);}
+        else {const horizontal=!(y%2),index=horizontal?(y/2)*n+(x-1)/2:n*(n+1)+((y-1)/2)*(n+1)+x/2;const value=state.values[index];const b=focusKey(button((horizontal?'Horizontal':'Vertical')+' edge row '+(Math.floor(y/2)+1)+', column '+(Math.floor(x/2)+1)+', '+(value===1?'line':value===0?'excluded':'unknown'),()=>edit(()=>state.values[index]=value===-1?1:value===1?0:-1),'ps-edge '+(horizontal?'ps-horizontal':'ps-vertical')),'edge-'+index);b.dataset.state=value;b.textContent=value===0?'×':'';
+        const highlight=()=>{
+          board.querySelectorAll('.active-run').forEach(el=>el.classList.remove('active-run'));
+          board.children[x+1].classList.add('active-run');
+          board.children[(y+1)*(n+1)].classList.add('active-run');
+        };
+        b.onpointerenter=b.onfocus=highlight;
+        board.append(b);}
       }
       // The order of edges is generated independently of the visual DOM order.
       board.dataset.edgeCount=geo.edges.length;
@@ -65,6 +72,31 @@
       q('.ps-note').textContent=saveFailed?'Progress could not be saved. Keep this tab open.':complete?(level===max?'All 30 levels complete.':'Solved. Take a moment, then choose Next level.'):lost?'Code: '+cfg().answer.map(v=>symbols[v]).join(' ')+' · Reset to try again.':spec.hint;
       q('[data-next]').hidden=!complete||level===max;
       if(focused)page.querySelector('[data-focus="'+focused+'"]')?.focus({preventScroll:true});
+    }
+    if(id==='loop'){
+      // Near a junction, extend only the closest unambiguous edge.
+      let pending;
+      const clear=()=>{pending?.classList.remove('edge-preview');pending=null;};
+      board.addEventListener('pointerdown',e=>{
+        clear();
+        if(!e.isPrimary||e.button!==0||e.target.closest('.ps-edge'))return;
+        const distances=[...board.querySelectorAll('.ps-edge')].map(edge=>{
+          const r=edge.getBoundingClientRect();
+          return {edge,d:Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)};
+        }).sort((a,b)=>a.d-b.d);
+        if(distances[0].d<22&&distances[1].d-distances[0].d>2){
+          pending=distances[0].edge;
+          pending.classList.add('edge-preview');
+        }
+      });
+      board.addEventListener('pointerup',e=>{
+        if(!pending)return;
+        const edge=pending,r=edge.getBoundingClientRect();
+        clear();
+        if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<22)edge.click();
+      });
+      board.addEventListener('pointercancel',clear);
+      board.addEventListener('pointerleave',clear);
     }
     board.addEventListener('keydown',e=>{if(document.hidden||page.querySelector('dialog[open]'))return;const cells=[...board.querySelectorAll('button')],index=cells.indexOf(e.target);if(index<0)return;const stride=id==='loop'?cfg().n*2+1:cfg().n,offset={ArrowRight:1,ArrowLeft:-1,ArrowDown:stride,ArrowUp:-stride}[e.key];if(offset!==undefined){e.preventDefault();cells[(index+offset+cells.length)%cells.length].focus();}});
     page.addEventListener('keydown',e=>{if(id!=='colorCode'||document.hidden||page.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable="true"]'))return;if(/^[1-4]$/.test(e.key)){e.preventDefault();put(Number(e.key)-1);}else if(e.key==='Backspace'){e.preventDefault();edit(()=>state.entry[selected]=null);}else if(e.key==='Enter'&&(e.target.tagName!=='BUTTON'||/^(slot|symbol)-/.test(e.target.dataset.focus||''))){e.preventDefault();submit();}});

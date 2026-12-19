@@ -38,13 +38,30 @@ function syncResponsiveSudokuPad(){
   const privacy=document.getElementById('privacyAnalyticsButton'),credits=document.getElementById('creditsLicensesButton');
   if(privacy&&(privacy.parentNode!==legal||legal.firstElementChild!==privacy))legal.prepend(privacy);
   if(credits&&(credits.parentNode!==legal||legal.lastElementChild!==credits))legal.append(credits);
-  const status=document.getElementById('offlineStatus')?.textContent||'',problem=/not ready|unavailable|interrupted|cannot be saved|Connect once/i.test(status);
+  const status=document.getElementById('offlineStatus')?.textContent||'',problem=/Downloading games ·|not ready|unavailable|interrupted|cannot be saved|Connect once/i.test(status);
   const message=problem?status:'';if(warning.textContent!==message)warning.textContent=message;warning.hidden=!problem;
   const install=document.getElementById('offlineInstall');if(install)install.hidden=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||install.textContent==='App installed';
   if(focused?.isConnected&&focused!==document.body&&document.activeElement!==focused)focused.focus({preventScroll:true});
  }
  new MutationObserver(organizeHome).observe(home,{childList:true,subtree:true});organizeHome();
  matchMedia('(display-mode: standalone)').addEventListener('change',organizeHome);
+ // Keep the original swatches and their input handlers in a larger sheet.
+ for(const group of document.querySelectorAll('.snake-options,.tetris-appearance,#pacOptions,.fidget-colors,#mergeAppearance,#untanglePage .new-appearance')){
+  const page=group.closest('.game-page');
+  if(!page)continue;
+  const dialog=document.createElement('dialog'),button=document.createElement('button');
+  dialog.className='shared-dialog style-sheet';
+  dialog.setAttribute('aria-label','Game style');
+  dialog.innerHTML='<h2>Game style</h2><form method="dialog"><button>Done</button></form>';
+  button.type='button';button.className='soft-button style-open';button.textContent='Style';
+  button.setAttribute('aria-haspopup','dialog');
+  group.before(button);
+  dialog.querySelector('form').before(group);
+  page.append(dialog);
+  button.onclick=()=>dialog.showModal();
+  dialog.addEventListener('close',()=>button.focus({preventScroll:true}));
+ }
+ const compact=matchMedia('(min-width: 540px) and (max-height: 599px) and (orientation: landscape)');
  const wide=matchMedia('(min-width: 1024px) and (min-height: 600px)'),layouts=[];
  const boards={words:'.word-targets',sudoku:'#sudokuBoard',snake:'.canvas-shell',tetris:'.tetris-layout',wordSearch:'#searchBoard',zipLine:'#zipStage',fidget:'.fidget-stage',pac:'#pacCanvas',dotConnect:'.new-middle',merge:'.new-middle',flow:'.new-middle',untangle:'.new-middle',flood:'.new-middle',wordGuess:'.wg-middle,.wg-result,.wg-footer',lightUp:'.logic-middle',bridges:'.logic-middle',slide:'.logic-middle',binaryGrid:'.mit-board-wrap',sightline:'.mit-board-wrap',antsApart:'.ants-wrap',rotateNetwork:'.ps-board-wrap',loop:'.ps-board-wrap',colorCode:'.ps-board-wrap',pictureGrid:'.ps-board-wrap',memoryPairs:'.quiet-board-wrap',flipLights:'.quiet-board-wrap',pegSolitaire:'.quiet-board-wrap',dominoPairs:'.quiet-board-wrap',rectangles:'.quiet-board-wrap',tents:'.quiet-board-wrap',slant:'.quiet-board-wrap',dotSweep:'.quiet-board-wrap',greaterGrid:'.quiet-board-wrap',skyline:'.quiet-board-wrap',symmetryIslands:'.quiet-board-wrap',magnets:'.quiet-board-wrap',fourRegions:'.quiet-board-wrap',cageSums:'.quiet-board-wrap',tracks:'.quiet-board-wrap',hiddenRays:'.quiet-board-wrap'};
  for(const [id,selector] of Object.entries(boards)){
@@ -57,7 +74,14 @@ function syncResponsiveSudokuPad(){
   if(id==='wordGuess')toolNodes.push(page.querySelector('.wg-actions'));
   const records=[...stageNodes.map(node=>({node,target:stage})),...toolNodes.filter(Boolean).map(node=>({node,target:tools}))];
   for(const r of records){r.anchor=document.createComment('responsive position');r.node.before(r.anchor);}
-  layout.append(stage,tools);layouts.push({id,page,layout,stage,records,enabled:false});
+  const sideControls=page.querySelector('.quiet-tools,.ps-tools,.wg-footer');
+  let sideAnchor;
+  if(sideControls){
+   sideAnchor=document.createComment('compact controls');
+   sideControls.before(sideAnchor);
+  }
+  layout.append(stage,tools);
+  layouts.push({id,page,layout,stage,tools,records,sideControls,sideAnchor,enabled:false,short:false});
  }
  let pointer=null,frame=0;
  document.addEventListener('pointerdown',e=>{pointer={target:e.target,id:e.pointerId};},true);
@@ -67,8 +91,14 @@ function syncResponsiveSudokuPad(){
   if(pointer){const previous=pointer;pointer=null;previous.target.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerId:previous.id}));}
   const focused=document.activeElement;
   for(const l of layouts){
-   if(l.enabled===wide.matches)continue;l.enabled=wide.matches;
-   if(l.enabled){l.page.setAttribute('data-wide','');for(const r of l.records)r.target.append(r.node);l.page.append(l.layout);}
+   const enabled=wide.matches||compact.matches;
+   if(l.enabled===enabled&&l.short===compact.matches)continue;
+   if(l.short&&l.sideControls)l.sideAnchor.after(l.sideControls);
+   l.enabled=enabled;l.short=compact.matches;
+   l.page.toggleAttribute('data-short',l.short);
+   if(l.enabled){l.page.setAttribute('data-wide','');for(const r of l.records)r.target.append(r.node);l.page.append(l.layout);
+    if(l.short&&l.sideControls)l.tools.prepend(l.sideControls);
+   }
    else{l.page.removeAttribute('data-wide');for(const r of l.records)r.anchor.before(r.node);l.layout.remove();}
   }
   if(focused?.isConnected&&focused!==document.body)focused.focus({preventScroll:true});
@@ -78,5 +108,5 @@ function syncResponsiveSudokuPad(){
   const sizes=new WeakMap(),observer=new ResizeObserver(entries=>{let changed=false;for(const e of entries){const size=Math.round(e.contentRect.width)+','+Math.round(e.contentRect.height);if(sizes.get(e.target)!==size){sizes.set(e.target,size);if(e.contentRect.width&&e.contentRect.height)changed=true;}}if(changed)repaint();});
   for(const l of layouts){observer.observe(l.stage);for(const r of l.records)if(r.target===l.stage)observer.observe(r.node);}
  }
- wide.addEventListener('change',apply);apply();
+ wide.addEventListener('change',apply);compact.addEventListener('change',apply);apply();
 })();

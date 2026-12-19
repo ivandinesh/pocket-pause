@@ -29,6 +29,7 @@
     <div class="ant-tap-prompt">
       <p role="status">Tap as many ants as you can in 30 seconds.</p>
       <button type="button">Play</button>
+      <button type="button" data-practice>Untimed practice</button>
     </div>`;
   document.getElementById('app').append(page);
   const field = page.querySelector('.ant-tap-field');
@@ -38,6 +39,14 @@
   const pauseButton = page.querySelector('.ant-tap-pause');
   const scoreLabel = page.querySelector('[data-score]');
   const timeLabel = page.querySelector('[data-time]');
+  const practiceButton=prompt.querySelector('[data-practice]');
+  let practice=false;
+  practiceButton.onclick=()=>{
+    if(running)return;
+    practice=!practice;
+    resumable=false;
+    playButton.click();
+  };
   let ants = [];
   let width = 0, height = 0, score = 0, remaining = duration;
   let frameId = 0, started = 0, lastFrame = 0, running = false, resumable = false;
@@ -95,6 +104,7 @@
     cancelAnimationFrame(frameId);
     field.inert = true;
     pauseButton.hidden = true;
+    practiceButton.textContent=practice?'Start timed round':'Untimed practice';
     message.textContent = text;
     playButton.textContent = action;
     prompt.hidden = false;
@@ -102,6 +112,7 @@
   }
 
   function updateTime(now) {
+    if(practice)return;
     remaining = Math.max(0, duration - (now - started));
     const label = Math.ceil(remaining / 1000) + 's';
     if (timeLabel.textContent !== label) timeLabel.textContent = label;
@@ -164,7 +175,7 @@
       remaining = duration;
       score = 0;
       scoreLabel.textContent = '0';
-      timeLabel.textContent = '30s';
+      timeLabel.textContent = practice ? '∞' : '30s';
       const count = clamp(Math.round(width * height / 14_000), 56);
       for (let i = 0; i < Math.max(18, count); i++) addAnt();
     }

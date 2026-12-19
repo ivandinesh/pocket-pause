@@ -12,7 +12,22 @@ async function verified(response,asset){
 }
 self.addEventListener('install',e=>e.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
- try{for(const asset of ASSETS){const response=await fetch(new Request(asset.url,{cache:'reload',credentials:'same-origin'}));await cache.put(asset.url,await verified(response,asset));}}
+ try{
+  let completed=0;
+  for(const asset of ASSETS){
+   const response=await fetch(new Request(asset.url,{cache:'reload',credentials:'same-origin'}));
+   await cache.put(asset.url,await verified(response,asset));
+   completed++;
+   if(completed===1||completed%4===0){
+    // Reporting must never block cache installation or affect update handshakes.
+    if(!self.registration?.active){
+     const progress={type:'DOPOP_DOWNLOAD',completed,total:ASSETS.length};
+     if(self.registration)self.clients.matchAll({includeUncontrolled:true,type:'window'})
+      .then(tabs=>tabs.forEach(tab=>tab.postMessage(progress))).catch(()=>{});
+    }
+   }
+  }
+ }
  catch(error){await caches.delete(CACHE);throw error;}
  // Never skip waiting automatically: current games keep their running version.
 })()));
